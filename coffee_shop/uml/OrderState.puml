@@ -1,0 +1,16 @@
+@startuml
+
+title Coffee Shop - Order State
+
+[*] --> Placed : order is built
+
+Placed --> Preparing : customer pays
+Placed --> Cancelled : customer cancels
+Preparing --> Ready : barista marks ready
+Preparing --> Cancelled : customer cancels / refund
+Ready --> PickedUp : barista marks picked up
+
+PickedUp --> [*]
+Cancelled --> [*]
+
+@enduml

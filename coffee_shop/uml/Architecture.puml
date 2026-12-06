@@ -1,0 +1,28 @@
+@startuml
+
+title Coffee Shop - Architecture
+
+node "Counter computer (one Java program)" {
+
+    component "Console menu\n(Main)" as UI
+
+    package "Coffee shop logic" {
+        component "menu\nprices" as MENU
+        component "drink\ndrinks + add-ons" as DRINK
+        component "order\norder, status, listeners" as ORDER
+        component "payment\ncash / card / mobile" as PAY
+    }
+}
+
+' Console calls into the shop logic
+UI -down-> MENU : show prices
+UI -down-> DRINK : make drink
+UI -down-> ORDER : place, mark ready, cancel
+UI -down-> PAY : pick payment
+
+' Inside the shop logic
+DRINK --> MENU : look up price
+ORDER --> DRINK : add up cost
+ORDER --> PAY : pay total
+
+@enduml

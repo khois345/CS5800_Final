@@ -1,0 +1,228 @@
+@startuml
+
+title Coffee Shop - Class Diagram
+
+package "menu (Singleton)" {
+
+    class Menu {
+        - {static} instance : Menu
+        - drinkPrices : Map<String, Double>
+        - addOnPrices : Map<String, Double>
+        --
+        - Menu()
+        ..
+        + {static} getInstance() : Menu
+        + drinkPrice(drink : String) : Optional<Double>
+        + addOnPrice(addOn : String) : Optional<Double>
+        + drinks() : Map<String, Double>
+        + addOns() : Map<String, Double>
+    }
+}
+
+package "drink (Factory method + Decorator)" {
+
+    interface Drink {
+        + description() : String
+        + cost() : double
+    }
+
+    class Espresso {
+        + description() : String
+        + cost() : double
+    }
+
+    class Americano {
+        + description() : String
+        + cost() : double
+    }
+
+    class Latte {
+        + description() : String
+        + cost() : double
+    }
+
+    class Cappuccino {
+        + description() : String
+        + cost() : double
+    }
+
+    class DrinkFactory {
+        + {static} create(type : String) : Drink
+    }
+
+    abstract class AddOn {
+        # drink : Drink
+        --
+        # AddOn(drink : Drink)
+    }
+
+    class Milk {
+        + Milk(drink : Drink)
+        ..
+        + description() : String
+        + cost() : double
+    }
+
+    class ExtraShot {
+        + ExtraShot(drink : Drink)
+        ..
+        + description() : String
+        + cost() : double
+    }
+
+    class Syrup {
+        + Syrup(drink : Drink)
+        ..
+        + description() : String
+        + cost() : double
+    }
+}
+
+package "order (Builder + State + Observer)" {
+
+    class Order {
+        - {static} NEXT_ID : AtomicInteger
+        - id : int
+        - customer : String
+        - items : List<Drink>
+        - pickupTime : String
+        - notes : String
+        - support : PropertyChangeSupport
+        - state : OrderState
+        - paid : boolean
+        - refunded : boolean
+        --
+        - Order(builder : Builder)
+        ..
+        + addListener(listener : PropertyChangeListener) : void
+        + removeListener(listener : PropertyChangeListener) : void
+        + total() : double
+        + checkout(payment : PaymentStrategy) : boolean
+        + next() : void
+        + cancel() : void
+        ~ setState(newState : OrderState) : void
+        + getId() : int
+        + getCustomer() : String
+        + getItems() : List<Drink>
+        + getPickupTime() : Optional<String>
+        + getNotes() : Optional<String>
+        + getStatus() : String
+        + isPaid() : boolean
+        + isRefunded() : boolean
+    }
+
+    class "Order.Builder" as Builder {
+        - customer : String
+        - items : List<Drink>
+        - pickupTime : String
+        - notes : String
+        --
+        + customer(customer : String) : Builder
+        + addItem(drink : Drink) : Builder
+        + pickupTime(pickupTime : String) : Builder
+        + notes(notes : String) : Builder
+        + build() : Order
+    }
+
+    interface OrderState {
+        + next(order : Order) : void
+        + cancel(order : Order) : void
+        + name() : String
+    }
+
+    class Placed
+    class Preparing
+    class Ready
+    class PickedUp
+    class Cancelled
+
+    class BaristaDisplay {
+        + propertyChange(event : PropertyChangeEvent) : void
+    }
+
+    class CustomerNotifier {
+        + propertyChange(event : PropertyChangeEvent) : void
+    }
+}
+
+package "payment (Strategy)" {
+
+    interface PaymentStrategy {
+        + pay(amount : double) : boolean
+        + name() : String
+    }
+
+    class CashPayment {
+        - tendered : double
+        - change : double
+        --
+        + CashPayment(tendered : double)
+        ..
+        + pay(amount : double) : boolean
+        + change() : double
+        + name() : String
+    }
+
+    class CardPayment {
+        - cardNumber : String
+        --
+        + CardPayment(cardNumber : String)
+        ..
+        + pay(amount : double) : boolean
+        + name() : String
+    }
+
+    class MobilePayment {
+        - walletId : String
+        --
+        + MobilePayment(walletId : String)
+        ..
+        + pay(amount : double) : boolean
+        + name() : String
+    }
+}
+
+interface PropertyChangeListener {
+    + propertyChange(event : PropertyChangeEvent) : void
+}
+
+' Hierarchy
+Drink <|.. Espresso
+Drink <|.. Americano
+Drink <|.. Latte
+Drink <|.. Cappuccino
+Drink <|.. AddOn
+AddOn <|-- Milk
+AddOn <|-- ExtraShot
+AddOn <|-- Syrup
+
+OrderState <|.. Placed
+OrderState <|.. Preparing
+OrderState <|.. Ready
+OrderState <|.. PickedUp
+OrderState <|.. Cancelled
+
+PaymentStrategy <|.. CashPayment
+PaymentStrategy <|.. CardPayment
+PaymentStrategy <|.. MobilePayment
+
+PropertyChangeListener <|.. BaristaDisplay
+PropertyChangeListener <|.. CustomerNotifier
+
+' Aggregation (passed in from outside)
+AddOn o-- Drink : wraps
+Order o-- "many" Drink : items
+Order o-- "many" PropertyChangeListener : listeners
+
+' Composition (created inside with new)
+Order *-- OrderState : current state
+Order +-- Builder
+
+' Uses
+DrinkFactory ..> Drink : creates
+Builder ..> Order : builds
+Order ..> PaymentStrategy : checkout
+Espresso ..> Menu : price
+AddOn ..> Menu : price
+
+@enduml

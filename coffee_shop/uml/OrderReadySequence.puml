@@ -1,0 +1,25 @@
+@startuml
+
+title Coffee Shop - Order Becomes Ready
+
+actor Barista
+participant Main
+participant Order
+participant "Preparing" as State
+participant BaristaDisplay
+participant CustomerNotifier
+actor Customer
+
+Barista -> Main : mark order #1 ready
+Main -> Order : move to next step
+
+' The current state decides what happens (State)
+Order -> State : what comes next?
+State -> Order : switch to Ready
+
+' Everyone listening hears about it (Observer)
+Order -> BaristaDisplay : order #1 is Ready
+Order -> CustomerNotifier : order #1 is Ready
+CustomerNotifier --> Customer : "Your order #1 is ready!"
+
+@enduml

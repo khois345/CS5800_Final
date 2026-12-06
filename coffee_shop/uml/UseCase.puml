@@ -1,0 +1,33 @@
+@startuml
+
+title Coffee Shop - Use Cases
+
+left to right direction
+
+actor Customer
+actor Barista
+
+rectangle "Coffee Shop" {
+    usecase "View menu" as UC1
+    usecase "Place order" as UC2
+    usecase "Pay for order" as UC3
+    usecase "Cancel order" as UC5
+    usecase "Get notified when ready" as UC6
+    usecase "Mark order ready / picked up" as UC4
+    usecase "List orders" as UC7
+}
+
+' Customer
+Customer -- UC1
+Customer -- UC2
+Customer -- UC5
+Customer -- UC6
+
+' Paying is always part of placing an order
+UC2 ..> UC3 : <<include>>
+
+' Barista
+UC4 -- Barista
+UC7 -- Barista
+
+@enduml
