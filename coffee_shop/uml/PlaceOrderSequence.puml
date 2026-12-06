@@ -3,36 +3,36 @@
 title Coffee Shop - Place and Pay for an Order
 
 actor Customer
-participant Main
+participant InitCoffeeShop
 participant DrinkFactory
 participant "Order.Builder" as Builder
 participant Order
 participant PaymentStrategy
 participant BaristaDisplay
 
-Customer -> Main : place order for Ana
-Main -> Builder : set customer name
+Customer -> InitCoffeeShop : place order for Ana
+InitCoffeeShop -> Builder : set customer name
 
 ' Make the drink, then wrap it with add-ons (Decorator)
-Main -> DrinkFactory : make a latte
-DrinkFactory --> Main : latte
-Main -> Main : add milk and an extra shot
-Main -> Builder : add drink to order
-Main -> Builder : build order
-Builder --> Main : new order (Placed)
+InitCoffeeShop -> DrinkFactory : make a latte
+DrinkFactory --> InitCoffeeShop : latte
+InitCoffeeShop -> InitCoffeeShop : add milk and an extra shot
+InitCoffeeShop -> Builder : add drink to order
+InitCoffeeShop -> Builder : build order
+Builder --> InitCoffeeShop : new order (Placed)
 
 ' Listeners (Observer)
-Main -> Order : subscribe barista display
-Main -> Order : subscribe customer notifier
+InitCoffeeShop -> Order : subscribe barista display
+InitCoffeeShop -> Order : subscribe customer notifier
 
 ' Pay, which starts the order (Strategy + State)
-Main -> Order : check out with chosen payment
+InitCoffeeShop -> Order : check out with chosen payment
 Order -> PaymentStrategy : pay the total
 PaymentStrategy --> Order : payment ok
 Order -> Order : move to Preparing
 Order -> BaristaDisplay : new order to prepare
-Order --> Main : paid
+Order --> InitCoffeeShop : paid
 
-Main --> Customer : "Order #1 placed, now preparing"
+InitCoffeeShop --> Customer : "Order #1 placed, now preparing"
 
 @enduml

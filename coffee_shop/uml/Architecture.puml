@@ -4,7 +4,7 @@ title Coffee Shop - Architecture
 
 node "Counter computer (one Java program)" {
 
-    component "Console menu\n(Main)" as UI
+    component "Console menu\n(InitCoffeeShop)" as UI
 
     package "Coffee shop logic" {
         component "menu\nprices" as MENU
