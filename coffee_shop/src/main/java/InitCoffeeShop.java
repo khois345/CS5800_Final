@@ -151,7 +151,17 @@ public class InitCoffeeShop {
     }
 
     private void listOrders() {
-        throw new RuntimeException("Not implemented yet");
+        if (orders.isEmpty()) {
+            System.out.println("No orders yet.");
+            return;
+        }
+        for (Order order : orders) {
+            System.out.printf("#%d %s [%s] $%.2f%n",
+                    order.getId(), order.getCustomer(), order.getStatus(), order.total());
+            for (Drink drink : order.getItems()) {
+                System.out.println("   - " + drink.description());
+            }
+        }
     }
 
     private Optional<Order> findOrder() {
