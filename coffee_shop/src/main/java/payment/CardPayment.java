@@ -1,16 +1,19 @@
 package payment;
 
 public class CardPayment implements PaymentStrategy {
+    private final String cardNumber;
+
     public CardPayment(String cardNumber) {
+        this.cardNumber = cardNumber;
     }
 
     @Override
     public boolean pay(double amount) {
-        throw new RuntimeException("Not implemented yet");
+        return cardNumber != null && cardNumber.matches("\\d{16}");
     }
 
     @Override
     public String name() {
-        throw new RuntimeException("Not implemented yet");
+        return "Card ending " + cardNumber.substring(Math.max(0, cardNumber.length() - 4));
     }
 }

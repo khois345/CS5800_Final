@@ -1,20 +1,28 @@
 package payment;
 
 public class CashPayment implements PaymentStrategy {
+    private final double tendered;
+    private double change;
+
     public CashPayment(double tendered) {
+        this.tendered = tendered;
     }
 
     @Override
     public boolean pay(double amount) {
-        throw new RuntimeException("Not implemented yet");
+        if (tendered < amount) {
+            return false;
+        }
+        change = tendered - amount;
+        return true;
     }
 
     public double change() {
-        throw new RuntimeException("Not implemented yet");
+        return change;
     }
 
     @Override
     public String name() {
-        throw new RuntimeException("Not implemented yet");
+        return "Cash";
     }
 }

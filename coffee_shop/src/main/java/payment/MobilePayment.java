@@ -1,16 +1,19 @@
 package payment;
 
 public class MobilePayment implements PaymentStrategy {
+    private final String walletId;
+
     public MobilePayment(String walletId) {
+        this.walletId = walletId;
     }
 
     @Override
     public boolean pay(double amount) {
-        throw new RuntimeException("Not implemented yet");
+        return walletId != null && !walletId.isBlank();
     }
 
     @Override
     public String name() {
-        throw new RuntimeException("Not implemented yet");
+        return "Mobile (" + walletId + ")";
     }
 }

@@ -5,6 +5,9 @@ import drink.Milk;
 import drink.Syrup;
 import menu.Menu;
 import order.Order;
+import payment.CardPayment;
+import payment.CashPayment;
+import payment.MobilePayment;
 import payment.PaymentStrategy;
 
 import java.util.ArrayList;
@@ -101,11 +104,32 @@ public class InitCoffeeShop {
         Order order = builder.build();
         System.out.printf("Total: $%.2f%n", order.total());
         PaymentStrategy payment = choosePayment();
-        throw new RuntimeException("Not implemented yet");
+        if (order.checkout(payment)) {
+            System.out.println("Paid with " + payment.name());
+            if (payment instanceof CashPayment) {
+                System.out.printf("Change: $%.2f%n", ((CashPayment) payment).change());
+            }
+            orders.add(order);
+            System.out.println("Order #" + order.getId() + " placed, now preparing.");
+        } else {
+            System.out.println("Payment failed, order discarded.");
+        }
     }
 
     private PaymentStrategy choosePayment() {
-        throw new RuntimeException("Not implemented yet");
+        System.out.print("Pay by (cash/card/mobile): ");
+        String method = in.nextLine().trim().toLowerCase();
+        if (method.equals("cash")) {
+            System.out.print("Cash given: ");
+            return new CashPayment(Double.parseDouble(in.nextLine().trim()));
+        } else if (method.equals("card")) {
+            System.out.print("Card number (16 digits): ");
+            return new CardPayment(in.nextLine().trim());
+        } else if (method.equals("mobile")) {
+            System.out.print("Wallet id: ");
+            return new MobilePayment(in.nextLine().trim());
+        }
+        throw new IllegalArgumentException("Unknown payment method: " + method);
     }
 
     private void showMenu() {

@@ -22,6 +22,8 @@ public class Order {
     private final List<Drink> items;
     private final String pickupTime;
     private final String notes;
+    private OrderState state = new Placed();
+    private boolean paid;
 
     private Order(Builder builder) {
         this.id = NEXT_ID.getAndIncrement();
@@ -40,19 +42,26 @@ public class Order {
     }
 
     public boolean checkout(PaymentStrategy payment) {
-        throw new RuntimeException("Not implemented yet");
+        if (paid) {
+            throw new IllegalStateException("Order #" + id + " is already paid");
+        }
+        paid = payment.pay(total());
+        if (paid) {
+            state.next(this);
+        }
+        return paid;
     }
 
     void setState(OrderState newState) {
-        throw new RuntimeException("Not implemented yet");
+        state = newState;
     }
 
     public String getStatus() {
-        throw new RuntimeException("Not implemented yet");
+        return state.name();
     }
 
     public boolean isPaid() {
-        throw new RuntimeException("Not implemented yet");
+        return paid;
     }
 
     public int getId() {

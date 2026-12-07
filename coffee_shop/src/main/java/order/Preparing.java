@@ -8,6 +8,6 @@ public class Preparing implements OrderState {
 
     @Override
     public String name() {
-        throw new RuntimeException("Not implemented yet");
+        return "PREPARING";
     }
 }
