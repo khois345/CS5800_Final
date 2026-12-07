@@ -27,5 +27,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 18 | "next" | UC5 green: each state answers `cancel()` itself (`Placed` cancels, `Preparing` refunds and cancels, `Ready` / `PickedUp` / `Cancelled` refuse). Console cancels by order number and shows the refund. 45/45 tests pass; no "Not implemented yet" left. |
 | 19 | "next" | UC6 red: `BaristaDisplay`, `CustomerNotifier` skeletons, `Order.addListener()` / `removeListener()` skeletons. `OrderObserverTest` (4) + 1 acceptance test. Console left unchanged so UC2–UC5 stay green. 5 new tests failing. |
 | 20 | "next" | UC6 green: `Order` holds a `PropertyChangeSupport` and fires `status` on every state change; `BaristaDisplay` prints every change, `CustomerNotifier` only READY. Console subscribes both before checkout. 50/50 tests pass. |
+| 21 | "next" | UC7 red: console option "5) List orders" stub + 1 acceptance test (two orders listed with customer, status, total, items). No new domain methods, so no new unit tests. 1 new test failing, UC1–UC6 still green. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).

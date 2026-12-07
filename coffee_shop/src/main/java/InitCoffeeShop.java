@@ -38,6 +38,7 @@ public class InitCoffeeShop {
             System.out.println("2) Place order");
             System.out.println("3) Mark order ready / picked up");
             System.out.println("4) Cancel order");
+            System.out.println("5) List orders");
             System.out.println("0) Exit");
             System.out.print("> ");
             if (!in.hasNextLine()) {
@@ -57,6 +58,9 @@ public class InitCoffeeShop {
                         break;
                     case "4":
                         cancelOrder();
+                        break;
+                    case "5":
+                        listOrders();
                         break;
                     case "0":
                         System.out.println("Bye!");
@@ -144,6 +148,10 @@ public class InitCoffeeShop {
                 System.out.printf("Refunded $%.2f%n", order.total());
             }
         });
+    }
+
+    private void listOrders() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     private Optional<Order> findOrder() {
