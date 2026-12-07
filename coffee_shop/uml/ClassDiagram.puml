@@ -229,6 +229,9 @@ Builder ..> Order : builds
 Order ..> PaymentStrategy : checkout
 BaseDrink ..> Menu : price
 CoffeeShopFacade ..> DrinkFactory : make drink
+CoffeeShopFacade ..> AddOn : wrap with add-ons
+CoffeeShopFacade ..> PropertyChangeListener : subscribe listeners
+CoffeeShopFacade --> Menu : prices
 
 AddOn ..> Menu : price
 
