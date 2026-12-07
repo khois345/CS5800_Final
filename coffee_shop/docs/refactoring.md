@@ -1,6 +1,6 @@
 # Part 1: Refactoring summary
 
-Each refactoring was done test first: new tests were written and added to `CompleteTestSuite` (red), then the code was changed until the whole suite passed (green). The 14 acceptance tests did not change, which shows the app behaves the same from the user's side.
+Each refactoring was done test first: new tests were written and added to `CompleteTestSuite` (red), then the code was changed until the whole suite passed (green). The acceptance tests did not change, which shows the app behaves the same from the user's side.
 
 | # | Before | After | Benefit |
 | --- | --- | --- | --- |
