@@ -63,7 +63,7 @@ Look-alikes to keep straight: Decorator adds behavior, Proxy delays/guards/cache
 | Factory method | `DrinkFactory.create("latte")` returns `Drink` | Callers never `new` a concrete drink; a new drink is one class plus one case |
 | Decorator | `Milk`, `ExtraShot`, `Syrup` wrap `Drink` (`cost()`, `description()`) | Add-ons stack at run time without a subclass per combination (avoids class explosion) |
 | Builder | `Order.Builder().customer(..).addItem(..).pickup(..).build()` | Orders have many optional fields |
-| Strategy | `PaymentStrategy` (`CashPayment`, `CardPayment`, `MobilePayment`) passed to `checkout()` | Payment method chosen at run time |
+| Strategy | `PaymentStrategy` (`CashPayment`, `CardPayment`) passed to `checkout()` | Payment method chosen at run time |
 | State | `OrderState`: `Placed`, `Preparing`, `Ready`, `PickedUp` (`next()`, `cancel()`) | Allowed actions depend on order status, no if/else on status |
 | Observer | `Order` fires `status` change; `Barista` display, `CustomerNotifier` listen | Many parties react when an order becomes Ready |
 | Optional extras | Command (place/cancel with undo), Facade (`CoffeeShopFacade.placeOrder(...)` over the above), Template (brewing steps) | Use one if a pattern above turns out thin |

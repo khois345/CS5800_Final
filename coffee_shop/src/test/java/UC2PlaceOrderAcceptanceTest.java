@@ -27,13 +27,13 @@ class UC2PlaceOrderAcceptanceTest {
     }
 
     @Test
-    void unknownDrinkShowsErrorAndAddsNothing() {
+    void unknownDrinkShowsErrorAndAsksAgain() {
         // Given an unknown drink name
-        // When it is chosen
-        String screen = ConsoleRunner.run("2\nAna\ntea\n0\n");
+        // When it is chosen, then a valid one is typed
+        String screen = ConsoleRunner.run("2\nAna\ntea\nlatte\n\nn\n\n\ncash\n10\n0\n");
 
-        // Then an error is shown and nothing is added
+        // Then an error is shown and the customer is asked again
         assertTrue(screen.contains("Unknown drink: tea"));
-        assertFalse(screen.contains("Added:"));
+        assertTrue(screen.contains("Added: Latte"));
     }
 }

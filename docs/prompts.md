@@ -29,5 +29,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 20 | "next" | UC6 green: `Order` holds a `PropertyChangeSupport` and fires `status` on every state change; `BaristaDisplay` prints every change, `CustomerNotifier` only READY. Console subscribes both before checkout. 50/50 tests pass. |
 | 21 | "next" | UC7 red: console option "5) List orders" stub + 1 acceptance test (two orders listed with customer, status, total, items). No new domain methods, so no new unit tests. 1 new test failing, UC1–UC6 still green. |
 | 22 | "next" | UC7 green: console lists every order with number, customer, status, total and items. All 7 use cases done: 51/51 tests pass (37 unit, 14 acceptance). This is the "before" version for refactoring. |
+| 23 | After testing by hand: "Remove mobile option and keep asking the user until the drink is entered correctly." | Test first: changed the UC2 unknown-drink acceptance case to "asked again" (red), then added `askForDrink()` loop (green). Removed `MobilePayment`, its test, the console option, and mentions in design.md, CLAUDE.md, class and architecture diagrams. 50/50 tests pass. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).

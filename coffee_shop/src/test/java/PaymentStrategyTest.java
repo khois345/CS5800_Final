@@ -3,7 +3,6 @@ import order.Order;
 import org.junit.jupiter.api.Test;
 import payment.CardPayment;
 import payment.CashPayment;
-import payment.MobilePayment;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,12 +23,6 @@ class PaymentStrategyTest {
     void cardNeeds16Digits() {
         assertTrue(new CardPayment("4111111111111111").pay(3.75));
         assertFalse(new CardPayment("4111").pay(3.75));
-    }
-
-    @Test
-    void mobileNeedsWalletId() {
-        assertTrue(new MobilePayment("ana-wallet").pay(3.75));
-        assertFalse(new MobilePayment(" ").pay(3.75));
     }
 
     @Test

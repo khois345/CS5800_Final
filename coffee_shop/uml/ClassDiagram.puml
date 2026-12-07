@@ -171,15 +171,6 @@ package "payment (Strategy)" {
         + pay(amount : double) : boolean
         + name() : String
     }
-
-    class MobilePayment {
-        - walletId : String
-        --
-        + MobilePayment(walletId : String)
-        ..
-        + pay(amount : double) : boolean
-        + name() : String
-    }
 }
 
 interface PropertyChangeListener {
@@ -204,7 +195,6 @@ OrderState <|.. Cancelled
 
 PaymentStrategy <|.. CashPayment
 PaymentStrategy <|.. CardPayment
-PaymentStrategy <|.. MobilePayment
 
 PropertyChangeListener <|.. BaristaDisplay
 PropertyChangeListener <|.. CustomerNotifier

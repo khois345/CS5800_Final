@@ -10,7 +10,7 @@ node "Counter computer (one Java program)" {
         component "menu\nprices" as MENU
         component "drink\ndrinks + add-ons" as DRINK
         component "order\norder, status, listeners" as ORDER
-        component "payment\ncash / card / mobile" as PAY
+        component "payment\ncash / card" as PAY
     }
 }
 
