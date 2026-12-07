@@ -19,6 +19,7 @@ public class InitCoffeeShop {
         while (true) {
             System.out.println();
             System.out.println("1) View menu");
+            System.out.println("2) Place order");
             System.out.println("0) Exit");
             System.out.print("> ");
             if (!in.hasNextLine()) {
@@ -29,6 +30,9 @@ public class InitCoffeeShop {
                 case "1":
                     showMenu();
                     break;
+                case "2":
+                    placeOrder();
+                    break;
                 case "0":
                     System.out.println("Bye!");
                     return;
@@ -36,6 +40,10 @@ public class InitCoffeeShop {
                     System.out.println("Unknown option");
             }
         }
+    }
+
+    private void placeOrder() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     private void showMenu() {

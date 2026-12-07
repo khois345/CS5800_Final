@@ -17,5 +17,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 8 | "Probably just actions rather than methods?" | State and sequence diagrams now use plain actions ("customer pays", "barista marks ready"). Class diagram keeps method signatures. |
 | 9 | "Build with TDD: base classes with failing tests, a separate commit for each use case." | One red commit (skeletons that throw "Not implemented yet" + unit and acceptance tests) and one green commit (implementation) per use case. Acceptance tests drive the real console through `ConsoleRunner`. UC1 red: 5 tests failing. |
 | 10 | "Do init" (rename `Main`), then "next". | Renamed the entry class to `InitCoffeeShop` (HW11 used `initVendingMachine`). UC1 green: implemented `Menu` (Singleton) and the console's "View menu" option. 5/5 tests pass. |
+| 11 | "Next pls" | UC2 red: skeletons for drinks, `DrinkFactory`, add-on decorators and a trimmed `Order` (builder, getters, total only; payment/state/listeners come with UC3–UC6). Unit tests for factory, add-ons, builder + 3 acceptance tests. 17 new tests failing, UC1 still green. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).
