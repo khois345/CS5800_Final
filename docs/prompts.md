@@ -40,5 +40,8 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 31 | "next" | Refactor 1 green: `CoffeeShopFacade` builds drinks and add-ons, places orders (listeners + checkout + storage) and finds orders by number. `InitCoffeeShop` now only asks and prints. Started `coffee_shop/docs/refactoring.md` (before / after / benefit, request-to-response walk-through). Suite: 68/68 pass. |
 | 32 | "Refactor base class" | Refactor 2 red: `drink.BaseDrink` abstract class skeleton + `BaseDrinkTest` (description is the name, cost is the menu price for the name, all four drinks extend it), added to the suite. Suite: 71 tests, only the 3 new ones fail. |
 | 33 | "next" | Refactor 2 green: `BaseDrink` holds the name, `description()` and the `Menu` price lookup; the four drinks are now one-line constructors. Added row 2 to refactoring.md. Suite: 71/71 pass. |
+| 34 | "Update the diagram and design." | Class, architecture and both sequence diagrams now show `CoffeeShopFacade` and `BaseDrink`; simplified the architecture (no outer boxes) and the class diagram (only the facade's key links). design.md: Facade added as the 8th pattern, `shop` package, `BaseDrink` and facade relationships. PNGs re-rendered. |
+| 35 | "Fix the cash bug." | Red: `PaymentStrategyTest.exactCashPaysTotalWithRoundingError` (pays $6.80 for 3.10 + 3.70 = 6.800000000000001). Green: `CashPayment.pay` compares and gives change in whole cents. Suite: 72/72 pass. |
+| 36 | "Add the request to response walkthrough and README." | Added a step-by-step walk-through of one order to refactoring.md, and a README on how to run the app and tests in IntelliJ. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).

@@ -94,6 +94,7 @@ package "order (Builder + State + Observer)" {
         + checkout(payment : PaymentStrategy) : boolean
         + next() : void
         + cancel() : void
+        ~ refund() : void
         ~ setState(newState : OrderState) : void
         + getId() : int
         + getCustomer() : String

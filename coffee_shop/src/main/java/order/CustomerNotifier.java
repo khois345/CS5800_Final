@@ -3,7 +3,10 @@ package order;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
-/** Observer: tells the customer only when their order is ready. */
+/**
+ * Pattern: Observer (listener).
+ * Why: the customer is told when the order is Ready; more listeners can be added without changing Order.
+ */
 public class CustomerNotifier implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent event) {

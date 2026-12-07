@@ -82,7 +82,7 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 
 ## 4. Architecture
 
-One Java program (one Maven project) running on one computer. The console menu (`InitCoffeeShop`) reads what the user types and calls one entry point, `CoffeeShopFacade`, which works with four packages that hold the prices, drinks, orders and payments. The console only asks questions and prints answers. The logic never calls the console menu back; when an order changes status, the listeners (`BaristaDisplay`, `CustomerNotifier`) print the message themselves.
+One Java program (one Maven project) running on one computer. The console menu (`InitCoffeeShop`) reads what the user types and calls one entry point, `CoffeeShopFacade`, which works with four packages that hold the prices, drinks, orders and payments. The console only asks questions and prints answers, and the logic never calls the console menu back. When an order changes status, the listeners (`BaristaDisplay`, `CustomerNotifier`) print the message themselves.
 
 ![Architecture](../uml/Architecture.png)
 
@@ -146,4 +146,4 @@ Source: [../uml/OrderReadySequence.puml](../uml/OrderReadySequence.puml)
 
 ## 6. Prompts
 
-See [../prompts.md](../../docs/prompts.md).
+See [docs/prompts.md](../../docs/prompts.md).

@@ -1,3 +1,4 @@
+import order.Order;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,6 +14,15 @@ class UC2PlaceOrderAcceptanceTest {
         // Then the item reads "Latte, milk, extra shot" and the total is $5.00
         assertTrue(screen.contains("Latte, milk, extra shot"));
         assertTrue(screen.contains("Total: $5.00"));
+    }
+
+    @Test
+    void orderWithNoDrinksIsRejected() {
+        // Given an order with no drinks
+        Order.Builder builder = new Order.Builder().customer("Ana");
+
+        // When it is built, then it is rejected
+        assertThrows(IllegalStateException.class, builder::build);
     }
 
     @Test
