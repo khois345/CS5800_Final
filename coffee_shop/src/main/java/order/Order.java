@@ -124,6 +124,9 @@ public class Order {
         private String notes;
 
         public Builder customer(String customer) {
+            if (customer == null || customer.isBlank()) {
+                throw new IllegalArgumentException("Customer name is required");
+            }
             this.customer = customer;
             return this;
         }
@@ -134,6 +137,10 @@ public class Order {
         }
 
         public Builder pickupTime(String pickupTime) {
+            // 12-hour clock with am/pm: 8am, 9:30pm, 9:30 am
+            if (!pickupTime.matches("(?i)(1[0-2]|[1-9])(:[0-5]\\d)? ?(am|pm)")) {
+                throw new IllegalArgumentException("Pickup time must look like 8am or 9:30pm");
+            }
             this.pickupTime = pickupTime;
             return this;
         }

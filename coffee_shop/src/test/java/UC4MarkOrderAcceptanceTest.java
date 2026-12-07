@@ -42,4 +42,18 @@ class UC4MarkOrderAcceptanceTest {
         // Then it is refused
         assertTrue(screen.contains("Error: Order already picked up"));
     }
+
+    @Test
+    void invalidOrderNumberAsksAgain() {
+        // Given a paid order
+        int id = ConsoleRunner.nextOrderId();
+
+        // When the barista types abc, then 9999, then the real number
+        String screen = ConsoleRunner.run(PAID_LATTE + "3\nabc\n9999\n" + id + "\n0\n");
+
+        // Then an error is shown each time and the number is asked again
+        assertTrue(screen.contains("Error: Please enter an order number, such as 1"));
+        assertTrue(screen.contains("Error: No order #9999"));
+        assertTrue(screen.contains("Order #" + id + " is now READY"));
+    }
 }

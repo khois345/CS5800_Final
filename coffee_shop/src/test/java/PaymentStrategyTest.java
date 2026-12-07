@@ -21,8 +21,8 @@ class PaymentStrategyTest {
 
     @Test
     void cardNeeds16Digits() {
-        assertTrue(new CardPayment("4111111111111111").pay(3.75));
-        assertFalse(new CardPayment("4111").pay(3.75));
+        assertTrue(new CardPayment("1111 1111 1111 1111").pay(3.75));
+        assertThrows(IllegalArgumentException.class, () -> new CardPayment("4111"));
     }
 
     @Test

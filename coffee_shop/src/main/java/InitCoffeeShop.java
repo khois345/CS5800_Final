@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.function.Function;
 
 public class InitCoffeeShop {
     private final Scanner in;
@@ -75,12 +76,11 @@ public class InitCoffeeShop {
 
     private void placeOrder() {
         Order.Builder builder = new Order.Builder();
-        System.out.print("Customer name: ");
-        builder.customer(in.nextLine().trim());
+        ask("Customer name: ", builder::customer);
 
         do {
             showMenu();
-            Drink drink = askForDrink();
+            Drink drink = ask("Drink: ", DrinkFactory::create);
 
             while (true) {
                 System.out.print("Add-on (blank when done): ");
@@ -100,14 +100,10 @@ public class InitCoffeeShop {
             }
             builder.addItem(drink);
             System.out.printf("Added: %s ($%.2f)%n", drink.description(), drink.cost());
-            System.out.print("Another drink? (y/n): ");
-        } while (in.nextLine().trim().equalsIgnoreCase("y"));
+        } while (ask("Another drink? (y/n): ", this::yesOrNo));
 
-        System.out.print("Pickup time (blank for ASAP): ");
-        String pickup = in.nextLine().trim();
-        if (!pickup.isEmpty()) {
-            builder.pickupTime(pickup);
-        }
+        ask("Pickup time, e.g. 8am or 9:30pm (blank for ASAP): ",
+                time -> time.isEmpty() ? builder : builder.pickupTime(time));
         System.out.print("Notes (blank for none): ");
         String notes = in.nextLine().trim();
         if (!notes.isEmpty()) {
@@ -118,7 +114,7 @@ public class InitCoffeeShop {
         order.addListener(new BaristaDisplay());
         order.addListener(new CustomerNotifier());
         System.out.printf("Total: $%.2f%n", order.total());
-        PaymentStrategy payment = choosePayment();
+        PaymentStrategy payment = choosePayment(order.total());
         if (order.checkout(payment)) {
             System.out.println("Paid with " + payment.name());
             if (payment instanceof CashPayment) {
@@ -131,15 +127,26 @@ public class InitCoffeeShop {
         }
     }
 
-    private Drink askForDrink() {
+    /** Asks until the answer passes the check; a failed check prints its message and asks again. */
+    private <T> T ask(String prompt, Function<String, T> check) {
         while (true) {
-            System.out.print("Drink: ");
+            System.out.print(prompt);
             try {
-                return DrinkFactory.create(in.nextLine());
+                return check.apply(in.nextLine().trim());
             } catch (IllegalArgumentException e) {
                 System.out.println("Error: " + e.getMessage());
             }
         }
+    }
+
+    private boolean yesOrNo(String answer) {
+        if (answer.equalsIgnoreCase("y")) {
+            return true;
+        }
+        if (answer.equalsIgnoreCase("n")) {
+            return false;
+        }
+        throw new IllegalArgumentException("Please type y or n");
     }
 
     private void markNextStep() {
@@ -170,32 +177,71 @@ public class InitCoffeeShop {
             for (Drink drink : order.getItems()) {
                 System.out.println("   - " + drink.description());
             }
+            System.out.println("   Pickup: " + order.getPickupTime().orElse("ASAP"));
+            order.getNotes().ifPresent(notes -> System.out.println("   Notes: " + notes));
         }
     }
 
     private Optional<Order> findOrder() {
-        System.out.print("Order #: ");
-        int id = Integer.parseInt(in.nextLine().trim());
-        for (Order order : orders) {
-            if (order.getId() == id) {
-                return Optional.of(order);
-            }
+        if (orders.isEmpty()) {
+            System.out.println("No orders yet.");
+            return Optional.empty();
         }
-        System.out.println("No order #" + id);
-        return Optional.empty();
+        return Optional.of(ask("Order #: ", this::orderByNumber));
     }
 
-    private PaymentStrategy choosePayment() {
-        System.out.print("Pay by (cash/card): ");
-        String method = in.nextLine().trim().toLowerCase();
-        if (method.equals("cash")) {
-            System.out.print("Cash given: ");
-            return new CashPayment(Double.parseDouble(in.nextLine().trim()));
-        } else if (method.equals("card")) {
-            System.out.print("Card number (16 digits): ");
-            return new CardPayment(in.nextLine().trim());
+    private Order orderByNumber(String answer) {
+        int id;
+        try {
+            id = Integer.parseInt(answer);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Please enter an order number, such as 1");
         }
-        throw new IllegalArgumentException("Unknown payment method: " + method);
+        for (Order order : orders) {
+            if (order.getId() == id) {
+                return order;
+            }
+        }
+        throw new IllegalArgumentException("No order #" + id);
+    }
+
+    private PaymentStrategy choosePayment(double total) {
+        String method = ask("Pay by (cash/card): ", this::cashOrCard);
+        if (method.equals("cash")) {
+            return askForCash(total);
+        }
+        return ask("Card number (16 digits): ", CardPayment::new);
+    }
+
+    private String cashOrCard(String answer) {
+        String method = answer.toLowerCase();
+        if (!method.equals("cash") && !method.equals("card")) {
+            throw new IllegalArgumentException("Please type cash or card");
+        }
+        return method;
+    }
+
+    private PaymentStrategy askForCash(double total) {
+        long givenCents = ask("Cash given: ", this::toCents);
+        long totalCents = Math.round(total * 100);
+        while (givenCents < totalCents) {
+            givenCents += ask(String.format("Insert $%.2f more: ", (totalCents - givenCents) / 100.0), this::toCents);
+        }
+        return new CashPayment(givenCents / 100.0);
+    }
+
+    // shortcut: money is a double elsewhere; cents here avoid "Insert $0.00 more" rounding loops
+    private long toCents(String amount) {
+        long cents;
+        try {
+            cents = Math.round(Double.parseDouble(amount) * 100);
+        } catch (NumberFormatException e) {
+            cents = 0;
+        }
+        if (cents <= 0) {
+            throw new IllegalArgumentException("Please enter a positive amount, such as 5 or 2.50");
+        }
+        return cents;
     }
 
     private void showMenu() {

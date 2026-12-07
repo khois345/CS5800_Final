@@ -17,13 +17,13 @@ Out of scope: user accounts, persistence to a database, real payment processing,
 | FR1 | Show one shared menu of drinks and add-ons with prices. |
 | FR2 | Create a drink by name (espresso, americano, latte, cappuccino). Unknown names are rejected. |
 | FR3 | Add any number of add-ons (milk, extra shot, syrup) to a drink, in any combination, including the same add-on twice. Price and description update with each add-on. |
-| FR4 | An order needs a customer name and at least one drink. Pickup time and notes are optional. |
+| FR4 | An order needs a customer name and at least one drink. Pickup time and notes are optional; a pickup time must use am/pm, such as 8am or 9:30pm. |
 | FR5 | The order total is the sum of its drinks, including add-ons. |
-| FR6 | Pay by cash (returns change, fails if short), or card (16-digit number). An order can be paid only once. |
+| FR6 | Pay by cash (asks for more money until the total is covered, then returns change), or card (16 digits, spaces allowed, such as 1111 1111 1111 1111; asks again until valid). An order can be paid only once. |
 | FR7 | An order moves Placed → Preparing → Ready → Picked up. Successful payment starts preparation automatically; an unpaid order never reaches the barista. The barista marks it Ready, then Picked up. |
 | FR8 | An order can be cancelled while Placed or Preparing; a paid order is refunded. Once Ready or Picked up it cannot be cancelled. |
 | FR9 | The barista display shows every status change. The customer is notified when the order is Ready. |
-| FR10 | List all orders with customer, status, total and items. |
+| FR10 | List all orders with customer, status, total, items, pickup time (ASAP if none) and notes. |
 
 ### Non-functional
 
@@ -32,7 +32,7 @@ Out of scope: user accounts, persistence to a database, real payment processing,
 | NFR1 | Java 20, Maven, runs on one machine with no external services. |
 | NFR2 | Adding a new drink or add-on changes one class plus one menu entry, not the callers. |
 | NFR3 | Every requirement has an automated test (JUnit 5 unit tests and Given/When/Then acceptance tests). |
-| NFR4 | Invalid input shows an error message; it never crashes the program. |
+| NFR4 | Invalid input shows an error message and the same question is asked again until the answer is valid; it never crashes the program. |
 
 ## 3. Use cases
 
@@ -50,18 +50,25 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 **UC2 Place order** (FR2–FR5)
 - Main flow: enter customer name → choose a drink → add zero or more add-ons → repeat for more drinks → optional pickup time and notes → see total → pay (UC3).
 - Given a latte with milk and an extra shot, when the order is placed, then the total is $5.00 and the item reads "Latte, milk, extra shot".
-- Given no customer name or no drinks, when the order is built, then it is rejected.
+- Given a blank customer name, when it is entered, then an error is shown and the name is asked again.
+- Given an order with no drinks, when it is built, then it is rejected.
+- Given an answer other than y or n to "Another drink?", when it is entered, then an error is shown and the question is asked again.
 - Given an unknown drink name, when it is chosen, then an error is shown and the customer is asked again until a valid drink is entered.
+- Given a pickup time without am/pm (such as 25:00), when it is entered, then an error is shown and the customer is asked again.
 
 **UC3 Pay for order** (FR6, FR7)
 - Given a $3.75 order, when the customer pays $5.00 cash, then payment succeeds, change is $1.25, and the order is Preparing.
-- Given a $3.75 order, when the customer pays $1.00 cash or an invalid card, then payment fails and the order is not kept.
+- Given a $3.75 order, when the customer gives $1.00 cash, then they are asked to insert $2.75 more until the total is covered, and then get their change.
+- Given a $3.75 order, when the customer enters an invalid card number, then an error is shown and they are asked again until a valid one (such as 1111 1111 1111 1111) is entered.
+- Given a payment method other than cash or card, when it is entered, then an error is shown and the method is asked again.
+- Given a cash amount that is not a positive number (such as abc or -5), when it is entered, then an error is shown and the amount is asked again.
 - Given a paid order, when payment is attempted again, then it is rejected.
 
 **UC4 Mark order ready / picked up** (FR7)
 - Given a paid order (Preparing), when the barista marks it, then it is Ready; when the barista marks it again, then it is Picked up.
 - Given an unpaid order, when the barista tries to start it, then it is refused.
 - Given a picked-up order, when the barista marks it, then it is refused.
+- Given an order number that is not a number or does not exist, when it is entered, then an error is shown and the number is asked again.
 
 **UC5 Cancel order** (FR8)
 - Given a paid order being prepared, when the customer cancels, then its status is Cancelled and it is marked refunded.
@@ -71,7 +78,7 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 - Given a paid order with the barista display and customer notifier attached, when it becomes Ready, then the barista display shows the change and the customer receives "your order is ready".
 
 **UC7 List orders** (FR10)
-- Given two placed orders, when the barista lists orders, then both appear with customer, status, total and items.
+- Given two placed orders, when the barista lists orders, then both appear with customer, status, total, items, pickup time (ASAP if none) and notes.
 
 ## 4. Architecture
 

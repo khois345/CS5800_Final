@@ -22,17 +22,50 @@ class UC3PayForOrderAcceptanceTest {
     }
 
     @Test
-    void shortCashOrInvalidCardFailsAndOrderIsNotKept() {
+    void shortCashAsksForMoreUntilCovered() {
         // Given a $3.75 order
-        // When the customer pays $1.00 cash, or with an invalid card
-        String shortCash = ConsoleRunner.run(LATTE_ORDER + "cash\n1\n0\n");
-        String badCard = ConsoleRunner.run(LATTE_ORDER + "card\n4111\n0\n");
+        // When the customer gives $1.00 cash, then $2.00, then $2.00
+        String screen = ConsoleRunner.run(LATTE_ORDER + "cash\n1\n2\n2\n0\n");
 
-        // Then payment fails and the order is not kept
-        assertTrue(shortCash.contains("Payment failed"));
-        assertFalse(shortCash.contains("placed"));
-        assertTrue(badCard.contains("Payment failed"));
-        assertFalse(badCard.contains("placed"));
+        // Then they are asked for more until the total is covered, and get change
+        assertTrue(screen.contains("Insert $2.75 more"));
+        assertTrue(screen.contains("Insert $0.75 more"));
+        assertTrue(screen.contains("Change: $1.25"));
+        assertTrue(screen.contains("placed"));
+    }
+
+    @Test
+    void invalidCardShowsErrorAndAsksAgain() {
+        // Given a $3.75 order
+        // When the customer enters an invalid card number, then a valid one with spaces
+        String screen = ConsoleRunner.run(LATTE_ORDER + "card\n4111\n1111 1111 1111 1111\n0\n");
+
+        // Then an error is shown and they are asked again
+        assertTrue(screen.contains("Error: Card number must be 16 digits"));
+        assertTrue(screen.contains("Paid with Card ending 1111"));
+        assertTrue(screen.contains("placed"));
+    }
+
+    @Test
+    void unknownPaymentMethodAsksAgain() {
+        // Given a $3.75 order
+        // When the customer types a method other than cash or card, then cash
+        String screen = ConsoleRunner.run(LATTE_ORDER + "bitcoin\ncash\n5\n0\n");
+
+        // Then an error is shown and the method is asked again
+        assertTrue(screen.contains("Error: Please type cash or card"));
+        assertTrue(screen.contains("placed"));
+    }
+
+    @Test
+    void invalidCashAmountAsksAgain() {
+        // Given a $3.75 order paid in cash
+        // When the customer types abc, then -5, then 5
+        String screen = ConsoleRunner.run(LATTE_ORDER + "cash\nabc\n-5\n5\n0\n");
+
+        // Then an error is shown each time and the amount is asked again
+        assertTrue(screen.contains("Error: Please enter a positive amount, such as 5 or 2.50"));
+        assertTrue(screen.contains("Change: $1.25"));
     }
 
     @Test
