@@ -26,5 +26,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 17 | "next" | UC5 red: `cancel()` added to `OrderState` (skeleton in every state), new `Cancelled` state, `Order.cancel()` / `refund()` / `isRefunded()`, console option "4) Cancel order". 4 `OrderStateTest` tests + 2 acceptance tests. 6 new tests failing, UC1–UC4 still green. |
 | 18 | "next" | UC5 green: each state answers `cancel()` itself (`Placed` cancels, `Preparing` refunds and cancels, `Ready` / `PickedUp` / `Cancelled` refuse). Console cancels by order number and shows the refund. 45/45 tests pass; no "Not implemented yet" left. |
 | 19 | "next" | UC6 red: `BaristaDisplay`, `CustomerNotifier` skeletons, `Order.addListener()` / `removeListener()` skeletons. `OrderObserverTest` (4) + 1 acceptance test. Console left unchanged so UC2–UC5 stay green. 5 new tests failing. |
+| 20 | "next" | UC6 green: `Order` holds a `PropertyChangeSupport` and fires `status` on every state change; `BaristaDisplay` prints every change, `CustomerNotifier` only READY. Console subscribes both before checkout. 50/50 tests pass. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).

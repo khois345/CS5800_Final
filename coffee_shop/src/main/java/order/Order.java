@@ -4,7 +4,7 @@ import drink.Drink;
 import payment.PaymentStrategy;
 
 import java.beans.PropertyChangeListener;
-
+import java.beans.PropertyChangeSupport;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -12,9 +12,12 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Pattern: Builder (Order.Builder).
- * Why: an order has a required customer and items plus optional pickup time
- * and notes; callers set only what they know.
+ * Pattern: Builder (Order.Builder) and Observer subject.
+ * Why Builder: an order has a required customer and items plus optional
+ * pickup time and notes; callers set only what they know.
+ * Why Observer: the barista display and the customer notifier both react
+ * when the status changes, and the order does not know who is listening.
+ * Uses PropertyChangeSupport because java.util.Observable is deprecated.
  */
 public class Order {
     private static final AtomicInteger NEXT_ID = new AtomicInteger(1);
@@ -24,6 +27,7 @@ public class Order {
     private final List<Drink> items;
     private final String pickupTime;
     private final String notes;
+    private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private OrderState state = new Placed();
     private boolean paid;
     private boolean refunded;
@@ -37,11 +41,11 @@ public class Order {
     }
 
     public void addListener(PropertyChangeListener listener) {
-        throw new RuntimeException("Not implemented yet");
+        support.addPropertyChangeListener(listener);
     }
 
     public void removeListener(PropertyChangeListener listener) {
-        throw new RuntimeException("Not implemented yet");
+        support.removePropertyChangeListener(listener);
     }
 
     public double total() {
@@ -76,7 +80,9 @@ public class Order {
     }
 
     void setState(OrderState newState) {
+        OrderState old = state;
         state = newState;
+        support.firePropertyChange("status", old.name(), newState.name());
     }
 
     public String getStatus() {

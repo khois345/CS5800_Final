@@ -4,6 +4,8 @@ import drink.ExtraShot;
 import drink.Milk;
 import drink.Syrup;
 import menu.Menu;
+import order.BaristaDisplay;
+import order.CustomerNotifier;
 import order.Order;
 import payment.CardPayment;
 import payment.CashPayment;
@@ -111,6 +113,8 @@ public class InitCoffeeShop {
         }
 
         Order order = builder.build();
+        order.addListener(new BaristaDisplay());
+        order.addListener(new CustomerNotifier());
         System.out.printf("Total: $%.2f%n", order.total());
         PaymentStrategy payment = choosePayment();
         if (order.checkout(payment)) {
