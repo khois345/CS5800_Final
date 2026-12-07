@@ -4,6 +4,7 @@ title Coffee Shop - Place and Pay for an Order
 
 actor Customer
 participant InitCoffeeShop
+participant CoffeeShopFacade as Shop
 participant DrinkFactory
 participant "Order.Builder" as Builder
 participant Order
@@ -14,24 +15,32 @@ Customer -> InitCoffeeShop : place order for Ana
 InitCoffeeShop -> Builder : set customer name
 
 ' Make the drink, then wrap it with add-ons (Decorator)
-InitCoffeeShop -> DrinkFactory : make a latte
-DrinkFactory --> InitCoffeeShop : latte
-InitCoffeeShop -> InitCoffeeShop : add milk and an extra shot
+InitCoffeeShop -> Shop : make a latte
+Shop -> DrinkFactory : make a latte
+DrinkFactory --> Shop : latte
+Shop --> InitCoffeeShop : latte
+InitCoffeeShop -> Shop : add milk and an extra shot
+Shop --> InitCoffeeShop : latte with milk, extra shot
 InitCoffeeShop -> Builder : add drink to order
-InitCoffeeShop -> Builder : build order
-Builder --> InitCoffeeShop : new order (Placed)
+
+' One call places the order (Facade)
+InitCoffeeShop -> Shop : place order with chosen payment
+Shop -> Builder : build order
+Builder --> Shop : new order (Placed)
 
 ' Listeners (Observer)
-InitCoffeeShop -> Order : subscribe barista display
-InitCoffeeShop -> Order : subscribe customer notifier
+Shop -> Order : subscribe barista display
+Shop -> Order : subscribe customer notifier
 
 ' Pay, which starts the order (Strategy + State)
-InitCoffeeShop -> Order : check out with chosen payment
+Shop -> Order : check out with chosen payment
 Order -> PaymentStrategy : pay the total
 PaymentStrategy --> Order : payment ok
 Order -> Order : move to Preparing
 Order -> BaristaDisplay : new order to prepare
-Order --> InitCoffeeShop : paid
+Order --> Shop : paid
+Shop -> Shop : keep the order
+Shop --> InitCoffeeShop : order #1
 
 InitCoffeeShop --> Customer : "Order #1 placed, now preparing"
 

@@ -4,6 +4,7 @@ title Coffee Shop - Order Becomes Ready
 
 actor Barista
 participant InitCoffeeShop
+participant CoffeeShopFacade as Shop
 participant Order
 participant "Preparing" as State
 participant BaristaDisplay
@@ -11,7 +12,9 @@ participant CustomerNotifier
 actor Customer
 
 Barista -> InitCoffeeShop : mark order #1 ready
-InitCoffeeShop -> Order : move to next step
+InitCoffeeShop -> Shop : mark order #1 next step
+Shop -> Shop : find order #1
+Shop -> Order : move to next step
 
 ' The current state decides what happens (State)
 Order -> State : what comes next?

@@ -26,25 +26,19 @@ package "drink (Factory method + Decorator)" {
         + cost() : double
     }
 
-    class Espresso {
+    abstract class BaseDrink {
+        - name : String
+        --
+        # BaseDrink(name : String)
+        ..
         + description() : String
         + cost() : double
     }
 
-    class Americano {
-        + description() : String
-        + cost() : double
-    }
-
-    class Latte {
-        + description() : String
-        + cost() : double
-    }
-
-    class Cappuccino {
-        + description() : String
-        + cost() : double
-    }
+    class Espresso
+    class Americano
+    class Latte
+    class Cappuccino
 
     class DrinkFactory {
         + {static} create(type : String) : Drink
@@ -166,10 +160,28 @@ package "payment (Strategy)" {
     class CardPayment {
         - cardNumber : String
         --
-        + CardPayment(cardNumber : String)
+        + CardPayment(cardNumber : String) <<16 digits>>
         ..
         + pay(amount : double) : boolean
         + name() : String
+    }
+}
+
+package "shop (Facade)" {
+
+    class CoffeeShopFacade {
+        - menu : Menu
+        - orders : List<Order>
+        --
+        + drinks() : Map<String, Double>
+        + addOns() : Map<String, Double>
+        + makeDrink(name : String) : Drink
+        + addOn(drink : Drink, addOn : String) : Drink
+        + placeOrder(builder : Builder, payment : PaymentStrategy) : Optional<Order>
+        + markNextStep(orderId : int) : Order
+        + cancel(orderId : int) : Order
+        + orders() : List<Order>
+        - find(orderId : int) : Order
     }
 }
 
@@ -178,10 +190,11 @@ interface PropertyChangeListener {
 }
 
 ' Hierarchy
-Drink <|.. Espresso
-Drink <|.. Americano
-Drink <|.. Latte
-Drink <|.. Cappuccino
+Drink <|.. BaseDrink
+BaseDrink <|-- Espresso
+BaseDrink <|-- Americano
+BaseDrink <|-- Latte
+BaseDrink <|-- Cappuccino
 Drink <|.. AddOn
 AddOn <|-- Milk
 AddOn <|-- ExtraShot
@@ -207,12 +220,15 @@ Order o-- "many" PropertyChangeListener : listeners
 ' Composition (created inside with new)
 Order *-- OrderState : current state
 Order +-- Builder
+CoffeeShopFacade *-- "many" Order : orders
 
 ' Uses
 DrinkFactory ..> Drink : creates
 Builder ..> Order : builds
 Order ..> PaymentStrategy : checkout
-Espresso ..> Menu : price
+BaseDrink ..> Menu : price
+CoffeeShopFacade ..> DrinkFactory : make drink
+
 AddOn ..> Menu : price
 
 @enduml

@@ -2,23 +2,23 @@
 
 title Coffee Shop - Architecture
 
-node "Counter computer (one Java program)" {
+component "Console menu\n(InitCoffeeShop)" as UI
 
-    component "Console menu\n(InitCoffeeShop)" as UI
+component "shop\nCoffeeShopFacade" as SHOP
+component "menu\nprices" as MENU
+component "drink\ndrinks + add-ons" as DRINK
+component "order\norder, status, listeners" as ORDER
+component "payment\ncash / card" as PAY
 
-    package "Coffee shop logic" {
-        component "menu\nprices" as MENU
-        component "drink\ndrinks + add-ons" as DRINK
-        component "order\norder, status, listeners" as ORDER
-        component "payment\ncash / card" as PAY
-    }
-}
-
-' Console calls into the shop logic
-UI -down-> MENU : show prices
-UI -down-> DRINK : make drink
-UI -down-> ORDER : place, mark ready, cancel
+' Console talks to one entry point (Facade)
+UI -down-> SHOP : show menu, place, mark ready, cancel, list
 UI -down-> PAY : pick payment
+UI -down-> ORDER : start an order (builder)
+
+' Facade calls the subsystems
+SHOP --> MENU : prices
+SHOP --> DRINK : make drink, add add-ons
+SHOP --> ORDER : build, subscribe, check out, store
 
 ' Inside the shop logic
 DRINK --> MENU : look up price

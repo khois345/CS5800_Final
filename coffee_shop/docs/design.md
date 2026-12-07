@@ -82,7 +82,7 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 
 ## 4. Architecture
 
-One Java program (one Maven project) running on one computer. The console menu (`InitCoffeeShop`) reads what the user types and calls the coffee shop logic: four packages that hold the prices, drinks, orders and payments. The logic never calls the console menu back; when an order changes status, the listeners (`BaristaDisplay`, `CustomerNotifier`) print the message themselves.
+One Java program (one Maven project) running on one computer. The console menu (`InitCoffeeShop`) reads what the user types and calls one entry point, `CoffeeShopFacade`, which works with four packages that hold the prices, drinks, orders and payments. The console only asks questions and prints answers. The logic never calls the console menu back; when an order changes status, the listeners (`BaristaDisplay`, `CustomerNotifier`) print the message themselves.
 
 ![Architecture](../uml/Architecture.png)
 
@@ -90,6 +90,7 @@ Source: [../uml/Architecture.puml](../uml/Architecture.puml)
 
 | Package | Responsibility |
 | --- | --- |
+| `shop` | One entry point for the console: menu, drinks, placing, advancing, cancelling and listing orders. |
 | `menu` | Single source of drink and add-on prices. |
 | `drink` | Creating drinks and wrapping them with add-ons. |
 | `order` | Building orders, status lifecycle, notifying listeners. |
@@ -106,14 +107,16 @@ Source: [../uml/Architecture.puml](../uml/Architecture.puml)
 | Strategy | `payment.PaymentStrategy` passed to `Order.checkout()` | The payment method is chosen at run time; the order doesn't care which. |
 | State | `order.OrderState`: `Placed`, `Preparing`, `Ready`, `PickedUp`, `Cancelled` | Allowed actions depend on status (e.g. cancel is allowed while Preparing, refused once Ready); each state switches itself, no if/else on status. |
 | Observer | `Order` fires `status` via `PropertyChangeSupport`; `BaristaDisplay`, `CustomerNotifier` listen | Several parties react to a status change without the order knowing them. |
+| Facade | `shop.CoffeeShopFacade` | The console makes one call (e.g. `placeOrder`) instead of knowing the factory, decorators, builder, listeners and order list. Added during refactoring. |
 
 ### Relationships
 
-- `Drink` is an **interface** (can-do: describe and price itself). `AddOn` is an **abstract class** (is-a drink, shares the wrapped-drink field).
+- `Drink` is an **interface** (can-do: describe and price itself). `AddOn` is an **abstract class** (is-a drink, shares the wrapped-drink field). `BaseDrink` is an **abstract class** holding the shared name and menu price lookup for `Espresso`, `Americano`, `Latte`, `Cappuccino` (DRY, not counted as a pattern).
 - `AddOn` → `Drink`: **aggregation**, the wrapped drink is created outside and passed in.
 - `Order` → `Drink` items and listeners: **aggregation**, passed in through the builder and `addListener`.
 - `Order` → `PropertyChangeSupport` and its current `OrderState`: **composition**, created inside with `new`.
 - `PaymentStrategy` is passed into `checkout()` per call (dependency, not stored).
+- `CoffeeShopFacade` → its order list: **composition**, created inside with `new`. It uses the shared `Menu` Singleton rather than creating one.
 
 ## 5. UML
 
