@@ -7,8 +7,8 @@ class UC2PlaceOrderAcceptanceTest {
     @Test
     void latteWithMilkAndExtraShotCostsFiveDollars() {
         // Given a customer who wants a latte with milk and an extra shot
-        // When the order is placed (name, drink, add-ons, no more drinks, no pickup time, no notes)
-        String screen = ConsoleRunner.run("2\nAna\nlatte\nmilk\nextra shot\n\nn\n\n\n0\n");
+        // When the order is placed (name, drink, add-ons, no more drinks, no pickup time, no notes, pay cash)
+        String screen = ConsoleRunner.run("2\nAna\nlatte\nmilk\nextra shot\n\nn\n\n\ncash\n10\n0\n");
 
         // Then the item reads "Latte, milk, extra shot" and the total is $5.00
         assertTrue(screen.contains("Latte, milk, extra shot"));

@@ -1,6 +1,7 @@
 package order;
 
 import drink.Drink;
+import payment.PaymentStrategy;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +37,22 @@ public class Order {
             sum += item.cost();
         }
         return sum;
+    }
+
+    public boolean checkout(PaymentStrategy payment) {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    void setState(OrderState newState) {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    public String getStatus() {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    public boolean isPaid() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     public int getId() {

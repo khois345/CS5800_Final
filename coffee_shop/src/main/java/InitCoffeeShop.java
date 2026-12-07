@@ -5,6 +5,7 @@ import drink.Milk;
 import drink.Syrup;
 import menu.Menu;
 import order.Order;
+import payment.PaymentStrategy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -99,8 +100,12 @@ public class InitCoffeeShop {
 
         Order order = builder.build();
         System.out.printf("Total: $%.2f%n", order.total());
-        orders.add(order);
-        System.out.println("Order #" + order.getId() + " placed.");
+        PaymentStrategy payment = choosePayment();
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    private PaymentStrategy choosePayment() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     private void showMenu() {

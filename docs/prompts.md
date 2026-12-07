@@ -19,5 +19,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 10 | "Do init" (rename `Main`), then "next". | Renamed the entry class to `InitCoffeeShop` (HW11 used `initVendingMachine`). UC1 green: implemented `Menu` (Singleton) and the console's "View menu" option. 5/5 tests pass. |
 | 11 | "Next pls" | UC2 red: skeletons for drinks, `DrinkFactory`, add-on decorators and a trimmed `Order` (builder, getters, total only; payment/state/listeners come with UC3–UC6). Unit tests for factory, add-ons, builder + 3 acceptance tests. 17 new tests failing, UC1 still green. |
 | 12 | "Next" | UC2 green: drinks read their price from `Menu`, `DrinkFactory` switch, add-on decorators stack cost and description, `Order.Builder` validates name and at least one drink. Console "Place order" flow; errors print instead of crashing. 22/22 tests pass. |
+| 13 | "next pls". | UC3 red: `PaymentStrategy` + `CashPayment`, `CardPayment`, `MobilePayment` skeletons; `OrderState` with `Placed`, `Preparing`; `Order.checkout()`. `PaymentStrategyTest`, first two `OrderStateTest` tests, 3 acceptance tests; UC2 acceptance input now pays cash. 11 new tests failing, UC1–UC2 still green. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).
