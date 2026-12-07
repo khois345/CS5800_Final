@@ -20,6 +20,12 @@ class PaymentStrategyTest {
     }
 
     @Test
+    void exactCashPaysTotalWithRoundingError() {
+        double total = 3.10 + 3.70; // 6.800000000000001 as a double
+        assertTrue(new CashPayment(6.80).pay(total));
+    }
+
+    @Test
     void cardNeeds16Digits() {
         assertTrue(new CardPayment("1111 1111 1111 1111").pay(3.75));
         assertThrows(IllegalArgumentException.class, () -> new CardPayment("4111"));

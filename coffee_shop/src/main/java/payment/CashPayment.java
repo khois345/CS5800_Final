@@ -10,10 +10,12 @@ public class CashPayment implements PaymentStrategy {
 
     @Override
     public boolean pay(double amount) {
-        if (tendered < amount) {
+        long tenderedCents = Math.round(tendered * 100);
+        long amountCents = Math.round(amount * 100);
+        if (tenderedCents < amountCents) {
             return false;
         }
-        change = tendered - amount;
+        change = (tenderedCents - amountCents) / 100.0;
         return true;
     }
 
