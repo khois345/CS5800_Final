@@ -7,6 +7,17 @@ package drink;
  */
 public class DrinkFactory {
     public static Drink create(String type) {
-        throw new RuntimeException("Not implemented yet");
+        switch (type.trim().toLowerCase()) {
+            case "espresso":
+                return new Espresso();
+            case "americano":
+                return new Americano();
+            case "latte":
+                return new Latte();
+            case "cappuccino":
+                return new Cappuccino();
+            default:
+                throw new IllegalArgumentException("Unknown drink: " + type);
+        }
     }
 }

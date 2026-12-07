@@ -2,8 +2,11 @@ package order;
 
 import drink.Drink;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Pattern: Builder (Order.Builder).
@@ -11,52 +14,84 @@ import java.util.Optional;
  * and notes; callers set only what they know.
  */
 public class Order {
+    private static final AtomicInteger NEXT_ID = new AtomicInteger(1);
+
+    private final int id;
+    private final String customer;
+    private final List<Drink> items;
+    private final String pickupTime;
+    private final String notes;
+
     private Order(Builder builder) {
+        this.id = NEXT_ID.getAndIncrement();
+        this.customer = builder.customer;
+        this.items = new ArrayList<>(builder.items);
+        this.pickupTime = builder.pickupTime;
+        this.notes = builder.notes;
     }
 
     public double total() {
-        throw new RuntimeException("Not implemented yet");
+        double sum = 0;
+        for (Drink item : items) {
+            sum += item.cost();
+        }
+        return sum;
     }
 
     public int getId() {
-        throw new RuntimeException("Not implemented yet");
+        return id;
     }
 
     public String getCustomer() {
-        throw new RuntimeException("Not implemented yet");
+        return customer;
     }
 
     public List<Drink> getItems() {
-        throw new RuntimeException("Not implemented yet");
+        return Collections.unmodifiableList(items);
     }
 
     public Optional<String> getPickupTime() {
-        throw new RuntimeException("Not implemented yet");
+        return Optional.ofNullable(pickupTime);
     }
 
     public Optional<String> getNotes() {
-        throw new RuntimeException("Not implemented yet");
+        return Optional.ofNullable(notes);
     }
 
     public static class Builder {
+        private String customer;
+        private final List<Drink> items = new ArrayList<>();
+        private String pickupTime;
+        private String notes;
+
         public Builder customer(String customer) {
-            throw new RuntimeException("Not implemented yet");
+            this.customer = customer;
+            return this;
         }
 
         public Builder addItem(Drink drink) {
-            throw new RuntimeException("Not implemented yet");
+            items.add(drink);
+            return this;
         }
 
         public Builder pickupTime(String pickupTime) {
-            throw new RuntimeException("Not implemented yet");
+            this.pickupTime = pickupTime;
+            return this;
         }
 
         public Builder notes(String notes) {
-            throw new RuntimeException("Not implemented yet");
+            this.notes = notes;
+            return this;
         }
 
         public Order build() {
-            throw new RuntimeException("Not implemented yet");
+            if (customer == null || customer.isBlank()) {
+                throw new IllegalStateException("Customer name is required");
+            }
+            if (items.isEmpty()) {
+                throw new IllegalStateException("Order needs at least one drink");
+            }
+            return new Order(this);
         }
     }
 }

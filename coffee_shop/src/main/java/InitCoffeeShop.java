@@ -1,10 +1,19 @@
+import drink.Drink;
+import drink.DrinkFactory;
+import drink.ExtraShot;
+import drink.Milk;
+import drink.Syrup;
 import menu.Menu;
+import order.Order;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
 public class InitCoffeeShop {
     private final Scanner in;
+    private final List<Order> orders = new ArrayList<>();
 
     public InitCoffeeShop(Scanner in) {
         this.in = in;
@@ -26,24 +35,72 @@ public class InitCoffeeShop {
                 return;
             }
             String choice = in.nextLine().trim();
-            switch (choice) {
-                case "1":
-                    showMenu();
-                    break;
-                case "2":
-                    placeOrder();
-                    break;
-                case "0":
-                    System.out.println("Bye!");
-                    return;
-                default:
-                    System.out.println("Unknown option");
+            try {
+                switch (choice) {
+                    case "1":
+                        showMenu();
+                        break;
+                    case "2":
+                        placeOrder();
+                        break;
+                    case "0":
+                        System.out.println("Bye!");
+                        return;
+                    default:
+                        System.out.println("Unknown option");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Error: " + e.getMessage());
             }
         }
     }
 
     private void placeOrder() {
-        throw new RuntimeException("Not implemented yet");
+        Order.Builder builder = new Order.Builder();
+        System.out.print("Customer name: ");
+        builder.customer(in.nextLine().trim());
+
+        do {
+            showMenu();
+            System.out.print("Drink: ");
+            Drink drink = DrinkFactory.create(in.nextLine());
+
+            while (true) {
+                System.out.print("Add-on (blank when done): ");
+                String addOn = in.nextLine().trim().toLowerCase();
+                if (addOn.isEmpty()) {
+                    break;
+                }
+                if (addOn.equals("milk")) {
+                    drink = new Milk(drink);
+                } else if (addOn.equals("extra shot")) {
+                    drink = new ExtraShot(drink);
+                } else if (addOn.equals("syrup")) {
+                    drink = new Syrup(drink);
+                } else {
+                    System.out.println("Unknown add-on");
+                }
+            }
+            builder.addItem(drink);
+            System.out.printf("Added: %s ($%.2f)%n", drink.description(), drink.cost());
+            System.out.print("Another drink? (y/n): ");
+        } while (in.nextLine().trim().equalsIgnoreCase("y"));
+
+        System.out.print("Pickup time (blank for ASAP): ");
+        String pickup = in.nextLine().trim();
+        if (!pickup.isEmpty()) {
+            builder.pickupTime(pickup);
+        }
+        System.out.print("Notes (blank for none): ");
+        String notes = in.nextLine().trim();
+        if (!notes.isEmpty()) {
+            builder.notes(notes);
+        }
+
+        Order order = builder.build();
+        System.out.printf("Total: $%.2f%n", order.total());
+        orders.add(order);
+        System.out.println("Order #" + order.getId() + " placed.");
     }
 
     private void showMenu() {

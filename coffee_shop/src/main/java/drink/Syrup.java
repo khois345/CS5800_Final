@@ -1,5 +1,7 @@
 package drink;
 
+import menu.Menu;
+
 public class Syrup extends AddOn {
     public Syrup(Drink drink) {
         super(drink);
@@ -7,11 +9,11 @@ public class Syrup extends AddOn {
 
     @Override
     public String description() {
-        throw new RuntimeException("Not implemented yet");
+        return drink.description() + ", syrup";
     }
 
     @Override
     public double cost() {
-        throw new RuntimeException("Not implemented yet");
+        return drink.cost() + Menu.getInstance().addOnPrice("syrup").orElseThrow();
     }
 }

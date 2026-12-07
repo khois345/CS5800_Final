@@ -1,5 +1,7 @@
 package drink;
 
+import menu.Menu;
+
 public class ExtraShot extends AddOn {
     public ExtraShot(Drink drink) {
         super(drink);
@@ -7,11 +9,11 @@ public class ExtraShot extends AddOn {
 
     @Override
     public String description() {
-        throw new RuntimeException("Not implemented yet");
+        return drink.description() + ", extra shot";
     }
 
     @Override
     public double cost() {
-        throw new RuntimeException("Not implemented yet");
+        return drink.cost() + Menu.getInstance().addOnPrice("extra shot").orElseThrow();
     }
 }

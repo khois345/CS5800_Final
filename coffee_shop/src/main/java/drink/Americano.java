@@ -1,13 +1,15 @@
 package drink;
 
+import menu.Menu;
+
 public class Americano implements Drink {
     @Override
     public String description() {
-        throw new RuntimeException("Not implemented yet");
+        return "Americano";
     }
 
     @Override
     public double cost() {
-        throw new RuntimeException("Not implemented yet");
+        return Menu.getInstance().drinkPrice("americano").orElseThrow();
     }
 }
