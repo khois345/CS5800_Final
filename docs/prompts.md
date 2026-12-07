@@ -38,5 +38,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 29 | "Let's do refactor. However, we will need a complete test suite file before refactoring to make sure everything is still functional." | `CompleteTestSuite` (JUnit `@Suite`, like HW11's `CompleteUnitTest`) runs all 7 unit test classes and all 7 acceptance test classes: 58/58 pass. Run it before and after each refactoring step. |
 | 30 | "next" | Refactor 1 red: `shop.CoffeeShopFacade` skeleton (Facade) + `CoffeeShopFacadeTest` (10 tests, one per method plus unknown add-on and unknown order number), added to `CompleteTestSuite`. Suite: 68 tests, only the 10 facade tests fail. |
 | 31 | "next" | Refactor 1 green: `CoffeeShopFacade` builds drinks and add-ons, places orders (listeners + checkout + storage) and finds orders by number. `InitCoffeeShop` now only asks and prints. Started `coffee_shop/docs/refactoring.md` (before / after / benefit, request-to-response walk-through). Suite: 68/68 pass. |
+| 32 | "Refactor base class" | Refactor 2 red: `drink.BaseDrink` abstract class skeleton + `BaseDrinkTest` (description is the name, cost is the menu price for the name, all four drinks extend it), added to the suite. Suite: 71 tests, only the 3 new ones fail. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).

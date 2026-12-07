@@ -7,6 +7,7 @@ import org.junit.platform.suite.api.Suite;
         // Unit tests
         MenuTest.class,
         DrinkFactoryTest.class,
+        BaseDrinkTest.class,
         AddOnTest.class,
         OrderBuilderTest.class,
         PaymentStrategyTest.class,
