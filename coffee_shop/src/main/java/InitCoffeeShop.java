@@ -1,26 +1,19 @@
 import drink.Drink;
-import drink.DrinkFactory;
-import drink.ExtraShot;
-import drink.Milk;
-import drink.Syrup;
-import menu.Menu;
-import order.BaristaDisplay;
-import order.CustomerNotifier;
 import order.Order;
 import payment.CardPayment;
 import payment.CashPayment;
 import payment.PaymentStrategy;
+import shop.CoffeeShopFacade;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
 import java.util.function.Function;
 
+/** Console input and output only; every coffee shop action goes through the facade. */
 public class InitCoffeeShop {
     private final Scanner in;
-    private final List<Order> orders = new ArrayList<>();
+    private final CoffeeShopFacade shop = new CoffeeShopFacade();
 
     public InitCoffeeShop(Scanner in) {
         this.in = in;
@@ -78,27 +71,12 @@ public class InitCoffeeShop {
         Order.Builder builder = new Order.Builder();
         ask("Customer name: ", builder::customer);
 
+        double total = 0;
         do {
             showMenu();
-            Drink drink = ask("Drink: ", DrinkFactory::create);
-
-            while (true) {
-                System.out.print("Add-on (blank when done): ");
-                String addOn = in.nextLine().trim().toLowerCase();
-                if (addOn.isEmpty()) {
-                    break;
-                }
-                if (addOn.equals("milk")) {
-                    drink = new Milk(drink);
-                } else if (addOn.equals("extra shot")) {
-                    drink = new ExtraShot(drink);
-                } else if (addOn.equals("syrup")) {
-                    drink = new Syrup(drink);
-                } else {
-                    System.out.println("Unknown add-on");
-                }
-            }
+            Drink drink = askForAddOns(ask("Drink: ", shop::makeDrink));
             builder.addItem(drink);
+            total += drink.cost();
             System.out.printf("Added: %s ($%.2f)%n", drink.description(), drink.cost());
         } while (ask("Another drink? (y/n): ", this::yesOrNo));
 
@@ -110,20 +88,29 @@ public class InitCoffeeShop {
             builder.notes(notes);
         }
 
-        Order order = builder.build();
-        order.addListener(new BaristaDisplay());
-        order.addListener(new CustomerNotifier());
-        System.out.printf("Total: $%.2f%n", order.total());
-        PaymentStrategy payment = choosePayment(order.total());
-        if (order.checkout(payment)) {
-            System.out.println("Paid with " + payment.name());
-            if (payment instanceof CashPayment) {
-                System.out.printf("Change: $%.2f%n", ((CashPayment) payment).change());
-            }
-            orders.add(order);
-            System.out.println("Order #" + order.getId() + " placed, now preparing.");
-        } else {
+        System.out.printf("Total: $%.2f%n", total);
+        PaymentStrategy payment = choosePayment(total);
+        Optional<Order> placed = shop.placeOrder(builder, payment);
+        if (placed.isEmpty()) {
             System.out.println("Payment failed, order discarded.");
+            return;
+        }
+        System.out.println("Paid with " + payment.name());
+        if (payment instanceof CashPayment) {
+            System.out.printf("Change: $%.2f%n", ((CashPayment) payment).change());
+        }
+        System.out.println("Order #" + placed.get().getId() + " placed, now preparing.");
+    }
+
+    private Drink askForAddOns(Drink drink) {
+        while (true) {
+            Drink current = drink;
+            Optional<Drink> withAddOn = ask("Add-on (blank when done): ",
+                    addOn -> addOn.isEmpty() ? Optional.<Drink>empty() : Optional.of(shop.addOn(current, addOn)));
+            if (withAddOn.isEmpty()) {
+                return drink;
+            }
+            drink = withAddOn.get();
         }
     }
 
@@ -150,15 +137,12 @@ public class InitCoffeeShop {
     }
 
     private void markNextStep() {
-        findOrder().ifPresent(order -> {
-            order.next();
-            System.out.println("Order #" + order.getId() + " is now " + order.getStatus());
-        });
+        askForOrder(shop::markNextStep).ifPresent(order ->
+                System.out.println("Order #" + order.getId() + " is now " + order.getStatus()));
     }
 
     private void cancelOrder() {
-        findOrder().ifPresent(order -> {
-            order.cancel();
+        askForOrder(shop::cancel).ifPresent(order -> {
             System.out.println("Order #" + order.getId() + " is now " + order.getStatus());
             if (order.isRefunded()) {
                 System.out.printf("Refunded $%.2f%n", order.total());
@@ -167,11 +151,11 @@ public class InitCoffeeShop {
     }
 
     private void listOrders() {
-        if (orders.isEmpty()) {
+        if (shop.orders().isEmpty()) {
             System.out.println("No orders yet.");
             return;
         }
-        for (Order order : orders) {
+        for (Order order : shop.orders()) {
             System.out.printf("#%d %s [%s] $%.2f%n",
                     order.getId(), order.getCustomer(), order.getStatus(), order.total());
             for (Drink drink : order.getItems()) {
@@ -182,27 +166,21 @@ public class InitCoffeeShop {
         }
     }
 
-    private Optional<Order> findOrder() {
-        if (orders.isEmpty()) {
+    /** Asks for an order number and runs the action; an unknown number asks again. */
+    private Optional<Order> askForOrder(Function<Integer, Order> action) {
+        if (shop.orders().isEmpty()) {
             System.out.println("No orders yet.");
             return Optional.empty();
         }
-        return Optional.of(ask("Order #: ", this::orderByNumber));
+        return Optional.of(ask("Order #: ", answer -> action.apply(orderNumber(answer))));
     }
 
-    private Order orderByNumber(String answer) {
-        int id;
+    private int orderNumber(String answer) {
         try {
-            id = Integer.parseInt(answer);
+            return Integer.parseInt(answer);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Please enter an order number, such as 1");
         }
-        for (Order order : orders) {
-            if (order.getId() == id) {
-                return order;
-            }
-        }
-        throw new IllegalArgumentException("No order #" + id);
     }
 
     private PaymentStrategy choosePayment(double total) {
@@ -245,13 +223,12 @@ public class InitCoffeeShop {
     }
 
     private void showMenu() {
-        Menu menu = Menu.getInstance();
         System.out.println("Drinks:");
-        for (Map.Entry<String, Double> e : menu.drinks().entrySet()) {
+        for (Map.Entry<String, Double> e : shop.drinks().entrySet()) {
             System.out.printf("  %-12s $%.2f%n", e.getKey(), e.getValue());
         }
         System.out.println("Add-ons:");
-        for (Map.Entry<String, Double> e : menu.addOns().entrySet()) {
+        for (Map.Entry<String, Double> e : shop.addOns().entrySet()) {
             System.out.printf("  %-12s $%.2f%n", e.getKey(), e.getValue());
         }
     }
