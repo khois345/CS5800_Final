@@ -24,6 +24,7 @@ public class Order {
     private final String notes;
     private OrderState state = new Placed();
     private boolean paid;
+    private boolean refunded;
 
     private Order(Builder builder) {
         this.id = NEXT_ID.getAndIncrement();
@@ -57,11 +58,11 @@ public class Order {
     }
 
     public void cancel() {
-        throw new RuntimeException("Not implemented yet");
+        state.cancel(this);
     }
 
     void refund() {
-        throw new RuntimeException("Not implemented yet");
+        refunded = true;
     }
 
     void setState(OrderState newState) {
@@ -77,7 +78,7 @@ public class Order {
     }
 
     public boolean isRefunded() {
-        throw new RuntimeException("Not implemented yet");
+        return refunded;
     }
 
     public int getId() {

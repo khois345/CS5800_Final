@@ -8,7 +8,7 @@ public class PickedUp implements OrderState {
 
     @Override
     public void cancel(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        throw new IllegalStateException("Order already picked up");
     }
 
     @Override

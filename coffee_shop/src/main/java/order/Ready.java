@@ -8,7 +8,7 @@ public class Ready implements OrderState {
 
     @Override
     public void cancel(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        throw new IllegalStateException("Order is ready, cannot cancel");
     }
 
     @Override

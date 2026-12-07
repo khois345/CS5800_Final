@@ -8,7 +8,8 @@ public class Preparing implements OrderState {
 
     @Override
     public void cancel(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        order.refund();
+        order.setState(new Cancelled());
     }
 
     @Override

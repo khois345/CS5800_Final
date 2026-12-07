@@ -133,7 +133,13 @@ public class InitCoffeeShop {
     }
 
     private void cancelOrder() {
-        throw new RuntimeException("Not implemented yet");
+        findOrder().ifPresent(order -> {
+            order.cancel();
+            System.out.println("Order #" + order.getId() + " is now " + order.getStatus());
+            if (order.isRefunded()) {
+                System.out.printf("Refunded $%.2f%n", order.total());
+            }
+        });
     }
 
     private Optional<Order> findOrder() {

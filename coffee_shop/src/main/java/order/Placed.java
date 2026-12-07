@@ -11,7 +11,7 @@ public class Placed implements OrderState {
 
     @Override
     public void cancel(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        order.setState(new Cancelled());
     }
 
     @Override
