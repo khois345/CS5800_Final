@@ -3,7 +3,7 @@ package order;
 public class Preparing implements OrderState {
     @Override
     public void next(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        order.setState(new Ready());
     }
 
     @Override

@@ -53,7 +53,7 @@ public class Order {
     }
 
     public void next() {
-        throw new RuntimeException("Not implemented yet");
+        state.next(this);
     }
 
     void setState(OrderState newState) {

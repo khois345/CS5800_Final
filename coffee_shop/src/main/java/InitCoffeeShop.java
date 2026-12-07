@@ -13,6 +13,7 @@ import payment.PaymentStrategy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Scanner;
 
 public class InitCoffeeShop {
@@ -121,7 +122,22 @@ public class InitCoffeeShop {
     }
 
     private void markNextStep() {
-        throw new RuntimeException("Not implemented yet");
+        findOrder().ifPresent(order -> {
+            order.next();
+            System.out.println("Order #" + order.getId() + " is now " + order.getStatus());
+        });
+    }
+
+    private Optional<Order> findOrder() {
+        System.out.print("Order #: ");
+        int id = Integer.parseInt(in.nextLine().trim());
+        for (Order order : orders) {
+            if (order.getId() == id) {
+                return Optional.of(order);
+            }
+        }
+        System.out.println("No order #" + id);
+        return Optional.empty();
     }
 
     private PaymentStrategy choosePayment() {

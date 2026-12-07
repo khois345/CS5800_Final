@@ -3,11 +3,11 @@ package order;
 public class Ready implements OrderState {
     @Override
     public void next(Order order) {
-        throw new RuntimeException("Not implemented yet");
+        order.setState(new PickedUp());
     }
 
     @Override
     public String name() {
-        throw new RuntimeException("Not implemented yet");
+        return "READY";
     }
 }
