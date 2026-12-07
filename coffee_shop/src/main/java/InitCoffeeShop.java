@@ -35,6 +35,7 @@ public class InitCoffeeShop {
             System.out.println("1) View menu");
             System.out.println("2) Place order");
             System.out.println("3) Mark order ready / picked up");
+            System.out.println("4) Cancel order");
             System.out.println("0) Exit");
             System.out.print("> ");
             if (!in.hasNextLine()) {
@@ -51,6 +52,9 @@ public class InitCoffeeShop {
                         break;
                     case "3":
                         markNextStep();
+                        break;
+                    case "4":
+                        cancelOrder();
                         break;
                     case "0":
                         System.out.println("Bye!");
@@ -126,6 +130,10 @@ public class InitCoffeeShop {
             order.next();
             System.out.println("Order #" + order.getId() + " is now " + order.getStatus());
         });
+    }
+
+    private void cancelOrder() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     private Optional<Order> findOrder() {

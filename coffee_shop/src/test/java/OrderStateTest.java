@@ -47,4 +47,34 @@ class OrderStateTest {
         order.next();
         assertThrows(IllegalStateException.class, order::next);
     }
+
+    @Test
+    void unpaidOrderCanBeCancelledWithoutRefund() {
+        Order order = unpaidOrder();
+        order.cancel();
+        assertEquals("CANCELLED", order.getStatus());
+        assertFalse(order.isRefunded());
+    }
+
+    @Test
+    void preparingOrderCanBeCancelledWithRefund() {
+        Order order = paidOrder();
+        order.cancel();
+        assertEquals("CANCELLED", order.getStatus());
+        assertTrue(order.isRefunded());
+    }
+
+    @Test
+    void readyOrderCannotBeCancelled() {
+        Order order = paidOrder();
+        order.next();
+        assertThrows(IllegalStateException.class, order::cancel);
+    }
+
+    @Test
+    void cancelledOrderCannotAdvance() {
+        Order order = paidOrder();
+        order.cancel();
+        assertThrows(IllegalStateException.class, order::next);
+    }
 }

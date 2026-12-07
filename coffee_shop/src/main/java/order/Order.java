@@ -56,6 +56,14 @@ public class Order {
         state.next(this);
     }
 
+    public void cancel() {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    void refund() {
+        throw new RuntimeException("Not implemented yet");
+    }
+
     void setState(OrderState newState) {
         state = newState;
     }
@@ -66,6 +74,10 @@ public class Order {
 
     public boolean isPaid() {
         return paid;
+    }
+
+    public boolean isRefunded() {
+        throw new RuntimeException("Not implemented yet");
     }
 
     public int getId() {

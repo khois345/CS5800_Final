@@ -7,6 +7,11 @@ public class Ready implements OrderState {
     }
 
     @Override
+    public void cancel(Order order) {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    @Override
     public String name() {
         return "READY";
     }

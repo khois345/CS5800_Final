@@ -23,5 +23,6 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 14 | "next" | UC3 green: cash (change), card (16 digits) and mobile (wallet id) payments; `Order.checkout()` pays once and a successful payment moves `Placed` → `Preparing`. Console asks for the payment method and keeps only paid orders. 33/33 tests pass. |
 | 15 | "next" | UC4 red: `Ready`, `PickedUp` skeletons, `Order.next()`, console option "3) Mark order ready / picked up". 3 `OrderStateTest` tests + 3 acceptance tests; `ConsoleRunner.nextOrderId()` so tests know the order number. 6 new tests failing, UC1–UC3 still green. |
 | 16 | "next" | UC4 green: `Preparing` → `Ready` → `PickedUp`, each state switching the order itself; `PickedUp` refuses to move on. `Order.next()` delegates to the current state. Console finds the order by number and prints its new status. 39/39 tests pass. |
+| 17 | "next" | UC5 red: `cancel()` added to `OrderState` (skeleton in every state), new `Cancelled` state, `Order.cancel()` / `refund()` / `isRefunded()`, console option "4) Cancel order". 4 `OrderStateTest` tests + 2 acceptance tests. 6 new tests failing, UC1–UC4 still green. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).
