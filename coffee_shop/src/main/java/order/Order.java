@@ -3,6 +3,8 @@ package order;
 import drink.Drink;
 import payment.PaymentStrategy;
 
+import java.beans.PropertyChangeListener;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -32,6 +34,14 @@ public class Order {
         this.items = new ArrayList<>(builder.items);
         this.pickupTime = builder.pickupTime;
         this.notes = builder.notes;
+    }
+
+    public void addListener(PropertyChangeListener listener) {
+        throw new RuntimeException("Not implemented yet");
+    }
+
+    public void removeListener(PropertyChangeListener listener) {
+        throw new RuntimeException("Not implemented yet");
     }
 
     public double total() {
