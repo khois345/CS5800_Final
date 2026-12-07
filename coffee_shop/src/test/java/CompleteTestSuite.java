@@ -12,6 +12,7 @@ import org.junit.platform.suite.api.Suite;
         PaymentStrategyTest.class,
         OrderStateTest.class,
         OrderObserverTest.class,
+        CoffeeShopFacadeTest.class,
 
         // Acceptance tests, one class per use case
         UC1ViewMenuAcceptanceTest.class,
