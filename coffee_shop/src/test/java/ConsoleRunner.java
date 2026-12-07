@@ -1,3 +1,6 @@
+import drink.Espresso;
+import order.Order;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -18,5 +21,10 @@ class ConsoleRunner {
             System.setOut(originalOut);
         }
         return printed.toString();
+    }
+
+    /** The number the next order will get (order numbers keep counting across tests). */
+    static int nextOrderId() {
+        return new Order.Builder().customer("probe").addItem(new Espresso()).build().getId() + 1;
     }
 }

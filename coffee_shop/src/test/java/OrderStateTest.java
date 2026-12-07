@@ -25,4 +25,26 @@ class OrderStateTest {
     void payingStartsPreparing() {
         assertEquals("PREPARING", paidOrder().getStatus());
     }
+
+    @Test
+    void baristaMarksReadyThenPickedUp() {
+        Order order = paidOrder();
+        order.next();
+        assertEquals("READY", order.getStatus());
+        order.next();
+        assertEquals("PICKED_UP", order.getStatus());
+    }
+
+    @Test
+    void unpaidOrderCannotStartPreparing() {
+        assertThrows(IllegalStateException.class, unpaidOrder()::next);
+    }
+
+    @Test
+    void pickedUpOrderCannotAdvance() {
+        Order order = paidOrder();
+        order.next();
+        order.next();
+        assertThrows(IllegalStateException.class, order::next);
+    }
 }

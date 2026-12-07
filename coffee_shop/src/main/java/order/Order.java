@@ -52,6 +52,10 @@ public class Order {
         return paid;
     }
 
+    public void next() {
+        throw new RuntimeException("Not implemented yet");
+    }
+
     void setState(OrderState newState) {
         state = newState;
     }
