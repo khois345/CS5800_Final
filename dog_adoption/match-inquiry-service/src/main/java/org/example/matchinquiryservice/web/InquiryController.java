@@ -5,6 +5,7 @@ import org.example.matchinquiryservice.inquiry.InquiryPublisher;
 import org.example.matchinquiryservice.inquiry.InquiryStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:8081") // the web page is served by breed-service
 @RequestMapping("/api/inquiries")
 public class InquiryController {
     private final BreedClient breeds;

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dog adoption helper</title>
+    <style>
+        :root {
+            --bg: #f7f3ee;
+            --card: #ffffff;
+            --ink: #2b2622;
+            --muted: #6b625a;
+            --border: #e6ddd2;
+            --accent: #a94a14;
+            --accent-dark: #8a3c10;
+            --accent-soft: #fbeadf;
+            --ok: #1d6b35;
+            --ok-soft: #e3f3e7;
+            --error: #a3121f;
+            --error-soft: #fbe4e6;
+            --radius: 12px;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--accent), #c9752f);
+            color: #fff;
+            padding: 2.5rem 1rem 3.5rem;
+        }
+        header .inner, main { max-width: 1040px; margin: 0 auto; }
+        header h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
+        header p { margin: 0.4rem 0 0; font-size: 1.1rem; opacity: 0.95; }
+
+        main { padding: 0 1rem 3rem; margin-top: -2rem; display: grid; gap: 1.25rem; }
+        section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: 0 2px 8px rgba(60, 40, 20, 0.06);
+            padding: 1.5rem;
+        }
+        h2 { margin: 0 0 0.25rem; font-size: 1.35rem; display: flex; align-items: center; gap: 0.6rem; }
+        h2 .step {
+            display: inline-grid; place-items: center;
+            width: 1.8rem; height: 1.8rem; border-radius: 50%;
+            background: var(--accent-soft); color: var(--accent); font-size: 1rem;
+        }
+        .hint { margin: 0 0 1.25rem; color: var(--muted); }
+        h3 { margin: 0 0 0.75rem; font-size: 1.2rem; text-transform: capitalize; }
+
+        label, legend { font-weight: 600; font-size: 0.95rem; }
+        input[type=text], input[type=email], select, textarea {
+            display: block; width: 100%; margin-top: 0.3rem;
+            padding: 0.55rem 0.7rem; font: inherit;
+            border: 1px solid var(--border); border-radius: 8px; background: #fff;
+        }
+        input:focus, select:focus, textarea:focus, button:focus-visible {
+            outline: 3px solid var(--accent-soft); border-color: var(--accent); outline-offset: 0;
+        }
+        button { font: inherit; cursor: pointer; border-radius: 8px; }
+        .primary {
+            background: var(--accent); color: #fff; border: 0;
+            padding: 0.6rem 1.3rem; font-weight: 600;
+        }
+        .primary:hover { background: var(--accent-dark); }
+        .secondary {
+            background: #fff; color: var(--accent); border: 1px solid var(--accent);
+            padding: 0.35rem 0.8rem; font-size: 0.9rem;
+        }
+        .secondary:hover { background: var(--accent-soft); }
+
+        /* 1. Browse */
+        .browse { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
+        #breed-list {
+            list-style: none; padding: 0.25rem; margin: 0.6rem 0 0;
+            height: 420px; overflow-y: auto;
+            border: 1px solid var(--border); border-radius: 8px;
+        }
+        #breed-list button {
+            width: 100%; text-align: left; border: 0; background: none;
+            padding: 0.4rem 0.6rem; text-transform: capitalize; color: var(--ink);
+        }
+        #breed-list button:hover { background: var(--bg); }
+        #breed-list button[aria-current=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+        .empty {
+            display: grid; place-items: center; height: 100%; min-height: 200px;
+            color: var(--muted); border: 2px dashed var(--border); border-radius: var(--radius); text-align: center;
+        }
+        .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+        .photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--bg); }
+        .traits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin: 0 0 1rem; }
+        .traits div { background: var(--bg); border-radius: 8px; padding: 0.6rem 0.75rem; }
+        .traits dt { font-size: 0.8rem; color: var(--muted); }
+        .traits dd { margin: 0; font-weight: 600; text-transform: capitalize; }
+
+        /* 2. Quiz */
+        .questions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 1.25rem; }
+        fieldset { border: 0; padding: 0; margin: 0; }
+        legend { margin-bottom: 0.4rem; padding: 0; }
+        .options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .options label {
+            font-weight: 500; padding: 0.45rem 1rem;
+            border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+        }
+        .options input { position: absolute; opacity: 0; }
+        .options label:has(input:checked) { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .options label:has(input:focus-visible) { outline: 3px solid var(--accent-soft); }
+        #matches ol { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+        #matches li {
+            border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem;
+            display: flex; flex-direction: column; gap: 0.4rem;
+        }
+        .rank { font-size: 0.8rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+        .match-name { font-size: 1.15rem; font-weight: 700; text-transform: capitalize; }
+        .match-reason { color: var(--muted); flex: 1; }
+        .actions { display: flex; gap: 0.5rem; }
+
+        /* 3. Inquiry */
+        .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 1.25rem; margin-bottom: 1.25rem; }
+        .fields .wide { grid-column: 1 / -1; }
+        .optional { font-weight: 400; color: var(--muted); }
+
+        .banner { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 8px; }
+        .banner:empty { display: none; }
+        .ok { background: var(--ok-soft); color: var(--ok); }
+        .error { background: var(--error-soft); color: var(--error); }
+
+        @media (max-width: 760px) {
+            .browse, .questions, .fields, #matches ol { grid-template-columns: 1fr; }
+            .traits { grid-template-columns: repeat(2, 1fr); }
+            #breed-list { height: 220px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="inner">
+        <h1>Dog adoption helper</h1>
+        <p>Browse breeds, take a short quiz to find a good match, then send an inquiry.</p>
+    </div>
+</header>
+
+<main>
+    <section aria-labelledby="browse-title">
+        <h2 id="browse-title"><span class="step">1</span> Browse breeds</h2>
+        <p class="hint">Search the full breed list and pick one to see photos and traits.</p>
+        <div class="browse">
+            <div>
+                <label for="search">Search breeds</label>
+                <input type="text" id="search" placeholder="e.g. retriever">
+                <ul id="breed-list"></ul>
+            </div>
+            <div id="details" aria-live="polite"><p class="empty">Pick a breed to see photos and traits.</p></div>
+        </div>
+    </section>
+
+    <section aria-labelledby="quiz-title">
+        <h2 id="quiz-title"><span class="step">2</span> Take the quiz</h2>
+        <p class="hint">Four questions, and we suggest the three breeds that fit you best.</p>
+        <form id="quiz">
+            <div class="questions">
+                <fieldset>
+                    <legend>Where do you live?</legend>
+                    <div class="options">
+                        <label><input type="radio" name="home" value="apartment" required> Apartment</label>
+                        <label><input type="radio" name="home" value="house"> House</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>How active are you?</legend>
+                    <div class="options">
+                        <label><input type="radio" name="activity" value="low" required> Low</label>
+                        <label><input type="radio" name="activity" value="high"> High</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>Kids at home?</legend>
+                    <div class="options">
+                        <label><input type="radio" name="kids" value="true" required> Yes</label>
+                        <label><input type="radio" name="kids" value="false"> No</label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend>What matters most?</legend>
+                    <div class="options">
+                        <label><input type="radio" name="priority" value="apartment" required> Apartment living</label>
+                        <label><input type="radio" name="priority" value="activity"> My activity level</label>
+                        <label><input type="radio" name="priority" value="kids"> Good with kids</label>
+                    </div>
+                </fieldset>
+            </div>
+            <button class="primary" type="submit">Find my matches</button>
+        </form>
+        <div id="matches" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="inquiry-title">
+        <h2 id="inquiry-title"><span class="step">3</span> Send an inquiry</h2>
+        <p class="hint">Tell the breeder you are interested. We confirm by email or just log it.</p>
+        <form id="inquiry">
+            <div class="fields">
+                <label>Breed
+                    <input type="text" id="breed" name="breed" required>
+                </label>
+                <label>How should we confirm?
+                    <select id="contactMethod" name="contactMethod">
+                        <option value="email">Email me</option>
+                        <option value="log">No email, just log it</option>
+                    </select>
+                </label>
+                <label>Your name
+                    <input type="text" id="buyerName" name="buyerName" required>
+                </label>
+                <label>Email
+                    <input type="email" id="email" name="email" required>
+                </label>
+                <label>Phone <span class="optional">(optional)</span>
+                    <input type="text" id="phone" name="phone">
+                </label>
+                <label class="wide">Message <span class="optional">(optional)</span>
+                    <textarea id="message" name="message" rows="3"></textarea>
+                </label>
+            </div>
+            <button class="primary" type="submit">Send inquiry</button>
+        </form>
+        <p id="inquiry-result" class="banner" aria-live="polite"></p>
+    </section>
+</main>
+
+<script>
+    // breed-service serves this page; quiz and inquiries go to match-inquiry-service.
+    const MATCH_SERVICE = "http://localhost:8082";
+
+    function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    }
+
+    function button(text, className, onClick) {
+        const node = el("button", text, className);
+        node.type = "button";
+        node.onclick = onClick;
+        return node;
+    }
+
+    // Reads JSON, or throws the {"error": ...} message the services send on 4xx/5xx.
+    async function call(url, options) {
+        const response = await fetch(url, options);
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.error || "Request failed (" + response.status + ")");
+        return body;
+    }
+
+    function postJson(url, data) {
+        return call(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+    }
+
+    function showError(target, error) {
+        target.replaceChildren(el("p", error.message, "banner error"));
+    }
+
+    // 1. Browse breeds
+    const search = document.getElementById("search");
+    const list = document.getElementById("breed-list");
+    const details = document.getElementById("details");
+
+    async function loadBreeds() {
+        try {
+            const names = await call("/api/breeds?search=" + encodeURIComponent(search.value));
+            list.replaceChildren(...names.map(name => {
+                const item = el("li");
+                item.append(button(name, "", () => showBreed(name)));
+                return item;
+            }));
+        } catch (error) {
+            showError(details, error);
+        }
+    }
+
+    function markSelected(name) {
+        list.querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.textContent === name));
+    }
+
+    async function showBreed(name) {
+        markSelected(name);
+        details.replaceChildren(el("p", "Loading " + name + "...", "empty"));
+        try {
+            const breed = await call("/api/breeds/" + encodeURIComponent(name));
+            const photos = el("div", undefined, "photos");
+            photos.append(...breed.photos.map(url => {
+                const img = el("img");
+                img.src = url;
+                img.alt = "Photo of a " + breed.name;
+                return img;
+            }));
+            details.replaceChildren(el("h3", breed.name), photos, traitList(breed.traits),
+                button("Ask about this breed", "primary", () => askAbout(breed.name)));
+        } catch (error) {
+            showError(details, error);
+        }
+    }
+
+    function traitList(traits) {
+        if (!traits) return el("p", "No trait data for this breed yet.", "hint");
+        const rows = [["Size", traits.size], ["Energy", traits.energy],
+            ["Good with kids", traits.goodWithKids ? "Yes" : "No"],
+            ["Apartment friendly", traits.apartmentFriendly ? "Yes" : "No"]];
+        const dl = el("dl", undefined, "traits");
+        rows.forEach(([term, value]) => {
+            const tile = el("div");
+            tile.append(el("dt", term), el("dd", value));
+            dl.append(tile);
+        });
+        return dl;
+    }
+
+    function askAbout(name) {
+        document.getElementById("breed").value = name;
+        document.getElementById("inquiry").scrollIntoView({behavior: "smooth"});
+        document.getElementById("buyerName").focus({preventScroll: true});
+    }
+
+    search.addEventListener("input", loadBreeds);
+    loadBreeds();
+
+    // 2. Take the quiz
+    const quiz = document.getElementById("quiz");
+    const matches = document.getElementById("matches");
+
+    quiz.addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = new FormData(quiz);
+        const answers = {home: form.get("home"), activity: form.get("activity"),
+            kids: form.get("kids") === "true", priority: form.get("priority")};
+        try {
+            const top = await postJson(MATCH_SERVICE + "/api/matches", answers);
+            const ol = el("ol");
+            ol.append(...top.map((match, i) => {
+                const actions = el("div", undefined, "actions");
+                actions.append(button("View", "secondary", () => {
+                    showBreed(match.breed);
+                    details.scrollIntoView({behavior: "smooth"});
+                }), button("Ask", "secondary", () => askAbout(match.breed)));
+                const item = el("li");
+                item.append(el("span", "#" + (i + 1) + " match, score " + match.score, "rank"),
+                    el("span", match.breed, "match-name"), el("span", match.reason, "match-reason"), actions);
+                return item;
+            }));
+            matches.replaceChildren(ol);
+        } catch (error) {
+            showError(matches, error);
+        }
+    });
+
+    // 3. Send an inquiry
+    const inquiry = document.getElementById("inquiry");
+    const result = document.getElementById("inquiry-result");
+
+    inquiry.addEventListener("submit", async event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(inquiry));
+        if (!data.phone) delete data.phone;
+        if (!data.message) delete data.message;
+        try {
+            const sent = await postJson(MATCH_SERVICE + "/api/inquiries", data);
+            result.className = "banner ok";
+            result.textContent = "Inquiry #" + sent.id + " sent. "
+                + (data.contactMethod === "email" ? "Check the test inbox at http://localhost:8025." : "The worker logs it.");
+            inquiry.reset();
+        } catch (error) {
+            result.className = "banner error";
+            result.textContent = error.message;
+        }
+    });
+</script>
+</body>
+</html>

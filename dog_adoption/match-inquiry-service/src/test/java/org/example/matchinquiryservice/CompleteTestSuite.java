@@ -6,6 +6,7 @@ import org.example.matchinquiryservice.inquiry.InquiryStoreTest;
 import org.example.matchinquiryservice.match.MatchStrategyTest;
 import org.example.matchinquiryservice.match.MatcherTest;
 import org.example.matchinquiryservice.web.BreedClientTest;
+import org.example.matchinquiryservice.web.CorsTest;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
 
@@ -16,6 +17,7 @@ import org.junit.platform.suite.api.Suite;
         MatchStrategyTest.class,
         MatcherTest.class,
         BreedClientTest.class,
+        CorsTest.class,
         InquiryBuilderTest.class,
         InquiryStoreTest.class,
         InquiryPublisherTest.class,

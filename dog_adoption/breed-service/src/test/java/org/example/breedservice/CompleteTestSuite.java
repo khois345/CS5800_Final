@@ -14,6 +14,7 @@ import org.junit.platform.suite.api.Suite;
         CachingBreedSourceTest.class,
         TraitCatalogTest.class,
         TraitsEndpointTest.class,
+        WebPageTest.class,
 
         // Acceptance tests, one class per use case
         UC1BrowseBreedsAcceptanceTest.class,
