@@ -5,7 +5,7 @@ title notification-worker - Class Diagram
 package "notify (Factory method)" {
 
     interface Notifier {
-        + notify(inquiry : InquiryMessage) : void
+        + send(inquiry : InquiryMessage) : void
     }
 
     class EmailNotifier {
@@ -13,11 +13,11 @@ package "notify (Factory method)" {
         --
         + EmailNotifier(mail : JavaMailSender)
         ..
-        + notify(inquiry : InquiryMessage) : void
+        + send(inquiry : InquiryMessage) : void
     }
 
     class LogNotifier {
-        + notify(inquiry : InquiryMessage) : void
+        + send(inquiry : InquiryMessage) : void
     }
 
     class NotifierFactory {
