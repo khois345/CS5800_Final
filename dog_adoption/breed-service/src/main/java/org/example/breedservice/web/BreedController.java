@@ -19,6 +19,9 @@ public class BreedController {
 
     @GetMapping
     public List<String> breeds(@RequestParam(defaultValue = "") String search) {
-        return List.of();
+        String wanted = search.toLowerCase();
+        return breeds.allBreeds().stream()
+                .filter(name -> name.contains(wanted))
+                .toList();
     }
 }

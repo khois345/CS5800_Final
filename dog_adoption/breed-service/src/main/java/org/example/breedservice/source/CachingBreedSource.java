@@ -9,13 +9,17 @@ import java.util.List;
  */
 public class CachingBreedSource implements BreedSource {
     private final BreedSource real;
+    private List<String> breeds;
 
     public CachingBreedSource(BreedSource real) {
         this.real = real;
     }
 
     @Override
-    public List<String> allBreeds() {
-        return real.allBreeds();
+    public synchronized List<String> allBreeds() {
+        if (breeds == null) {
+            breeds = real.allBreeds(); // slow network call, first time only
+        }
+        return breeds;
     }
 }
