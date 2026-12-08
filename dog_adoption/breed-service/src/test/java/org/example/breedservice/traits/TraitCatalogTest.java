@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class TraitCatalogTest {
+public class TraitCatalogTest {
     private final TraitCatalog catalog = new TraitCatalog();
 
     @Test

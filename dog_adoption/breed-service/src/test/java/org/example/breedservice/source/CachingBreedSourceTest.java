@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class CachingBreedSourceTest {
+public class CachingBreedSourceTest {
     @Test
     void allBreedsCallsTheRealSourceOnlyOnce() {
         AtomicInteger calls = new AtomicInteger();

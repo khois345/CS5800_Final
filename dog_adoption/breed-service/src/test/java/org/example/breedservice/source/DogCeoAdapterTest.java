@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DogCeoAdapterTest {
+public class DogCeoAdapterTest {
     private final FakeDogCeo dogCeo = FakeDogCeo.start();
 
     @AfterEach
