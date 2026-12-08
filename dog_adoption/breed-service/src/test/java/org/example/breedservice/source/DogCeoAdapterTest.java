@@ -29,6 +29,18 @@ class DogCeoAdapterTest {
     }
 
     @Test
+    void photosAsksForTheSubBreedPathAndReturnsTheLinks() {
+        dogCeo.respond(200, """
+                {"message": ["https://images.dog.ceo/a.jpg", "https://images.dog.ceo/b.jpg"], "status": "success"}""");
+        DogCeoAdapter adapter = new DogCeoAdapter(RestClient.create(dogCeo.baseUrl()));
+
+        List<String> photos = adapter.photos("golden retriever", 2);
+
+        assertEquals(List.of("https://images.dog.ceo/a.jpg", "https://images.dog.ceo/b.jpg"), photos);
+        assertEquals(List.of("/breed/retriever/golden/images/random/2"), dogCeo.paths());
+    }
+
+    @Test
     void unreachableDogCeoThrowsBreedSourceException() {
         DogCeoAdapter adapter = new DogCeoAdapter(RestClient.create("http://localhost:1"));
 

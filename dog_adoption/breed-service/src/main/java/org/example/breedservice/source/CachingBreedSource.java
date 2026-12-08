@@ -22,4 +22,9 @@ public class CachingBreedSource implements BreedSource {
         }
         return breeds;
     }
+
+    @Override
+    public List<String> photos(String breed, int count) {
+        return List.of();
+    }
 }

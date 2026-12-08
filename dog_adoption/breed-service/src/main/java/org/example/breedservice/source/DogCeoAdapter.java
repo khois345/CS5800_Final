@@ -32,6 +32,11 @@ public class DogCeoAdapter implements BreedSource {
         }
     }
 
+    @Override
+    public List<String> photos(String breed, int count) {
+        return List.of();
+    }
+
     /** "retriever": ["golden"] becomes "golden retriever"; a breed with no sub-breeds keeps its name. */
     private static Stream<String> names(Map.Entry<String, List<String>> breed) {
         if (breed.getValue().isEmpty()) {
