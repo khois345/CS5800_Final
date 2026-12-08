@@ -15,4 +15,13 @@ public class TraitCatalogTest {
         assertTrue(beagle.goodWithKids());
         assertTrue(catalog.find("affenpinscher").isEmpty());
     }
+
+    @Test
+    void allReturnsEveryKnownBreedSortedByName() {
+        var all = catalog.all();
+
+        assertEquals(12, all.size());
+        assertEquals("beagle", all.get(0).breed());
+        assertEquals("toy poodle", all.get(11).breed());
+    }
 }

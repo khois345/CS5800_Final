@@ -29,4 +29,8 @@ public class TraitCatalog {
     public Optional<Traits> find(String breed) {
         return Optional.ofNullable(traits.get(breed));
     }
+
+    public List<Traits> all() {
+        return List.of();
+    }
 }
