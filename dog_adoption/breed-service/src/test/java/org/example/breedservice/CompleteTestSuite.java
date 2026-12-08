@@ -1,5 +1,6 @@
 package org.example.breedservice;
 
+import org.example.breedservice.catalog.BreedCatalogFacadeTest;
 import org.example.breedservice.source.CachingBreedSourceTest;
 import org.example.breedservice.source.DogCeoAdapterTest;
 import org.example.breedservice.traits.TraitCatalogTest;
@@ -13,6 +14,7 @@ import org.junit.platform.suite.api.Suite;
         DogCeoAdapterTest.class,
         CachingBreedSourceTest.class,
         TraitCatalogTest.class,
+        BreedCatalogFacadeTest.class,
         TraitsEndpointTest.class,
         WebPageTest.class,
 

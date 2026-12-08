@@ -49,18 +49,33 @@ package "traits" {
     }
 }
 
-package "web" {
+package "catalog (Facade)" {
 
-    class BreedController {
-        + breeds(search : String) : List<String>
-        + breed(name : String) : BreedDetails
-        + traits() : List<Traits>
+    class BreedCatalogFacade {
+        - breeds : BreedSource
+        - traits : TraitCatalog
+        --
+        + search(text : String) : List<String>
+        + details(name : String) : BreedDetails
+        + allTraits() : List<Traits>
     }
 
     class BreedDetails <<record>> {
         + name : String
         + photos : List<String>
         + traits : Optional<Traits>
+    }
+}
+
+package "web" {
+
+    class BreedController {
+        + breeds(search : String) : List<String>
+        + breed(name : String) : BreedDetails
+    }
+
+    class TraitController {
+        + traits() : List<Traits>
     }
 }
 
@@ -72,12 +87,14 @@ RuntimeException <|-- BreedSourceException
 
 ' Aggregation (passed in)
 CachingBreedSource o-- BreedSource : real source
-BreedController o-- BreedSource
-BreedController o-- TraitCatalog
+BreedCatalogFacade o-- BreedSource
+BreedCatalogFacade o-- TraitCatalog
+BreedController o-- BreedCatalogFacade
+TraitController o-- BreedCatalogFacade
 
 ' Uses
 DogCeoAdapter ..> BreedSourceException : throws when Dog CEO fails
-BreedController ..> BreedDetails : returns
+BreedCatalogFacade ..> BreedDetails : builds
 TraitCatalog *-- "many" Traits
 
 @enduml

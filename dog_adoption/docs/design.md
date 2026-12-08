@@ -135,19 +135,21 @@ Source: [../uml/Deployment.puml](../uml/Deployment.puml)
 | --- | --- | --- |
 | Adapter | breed-service: `DogCeoAdapter implements BreedSource` | Dog CEO's JSON shape (`{"message": ..., "status": "success"}`) is not ours and can't be changed; the adapter converts it into our breed names and photo lists. |
 | Proxy | breed-service: `CachingBreedSource implements BreedSource` | Same interface as the adapter, but keeps the breed list after the first call so repeat requests skip the slow network call (the edge-cache idea). |
+| Facade | breed-service: `BreedCatalogFacade` (`search`, `details`, `allTraits`) | A breed page needs the breed list, photos and trait data; the controllers make one call instead of knowing the breed source and the trait catalog. Added by refactoring (see [refactoring.md](refactoring.md)). |
 | Strategy | match-inquiry-service: `MatchStrategy` (`ApartmentFriendly`, `ActiveOwner`, `FamilyWithKids`, `RightSize`) | The scoring rule is chosen at run time from the "what matters most" answer; a new rule is one new class. |
 | Builder | match-inquiry-service: `Inquiry.builder()` | An inquiry has required fields (breed, name, email) and optional ones (phone, message). |
 | Factory method | notification-worker: `NotifierFactory.create(contactMethod)` returns `Notifier` (`EmailNotifier`, `LogNotifier`) | The listener never picks the concrete notifier; a new channel is one class plus one case. |
 | Mediator | RabbitMQ between match-inquiry-service and notification-worker | The services never call each other; each only talks to the broker, which delivers the messages. |
 | Observer | Fanout exchange `inquiries`; the notify and audit listeners each subscribe with their own queue | Several subscribers react to one event; a new subscriber is added without touching the publisher. |
 
-Two more are planned as refactorings once the first version works: a **Facade** in breed-service (one call that combines photos and traits for the controller) and a **Chain of Responsibility** for inquiry validation (required fields, then email format, then breed exists).
+One more is planned as a refactoring: a **Chain of Responsibility** for inquiry validation (required fields, then email format, then breed exists).
 
 ### Relationships
 
 - `BreedSource`, `MatchStrategy` and `Notifier` are **interfaces** (can-do: supply breeds, score a breed, notify a buyer).
 - `CachingBreedSource` → `BreedSource`: **aggregation**, the real source (the adapter) is created outside and passed into the constructor.
 - `DogCeoAdapter` → `RestClient`: **aggregation**, passed in by Spring.
+- `BreedCatalogFacade` → `BreedSource` and `TraitCatalog`: **aggregation**, both passed in by Spring; `BreedController` and `TraitController` hold only the facade.
 - `NotifierFactory` → `JavaMailSender`: **aggregation**, passed in by Spring. The factory creates `EmailNotifier` (handing it the mail sender) or `LogNotifier` with `new` in a `switch`.
 - `Inquiry.Builder` → `Inquiry`: the builder creates the inquiry with `new` in `build()`.
 

@@ -1,4 +1,4 @@
-package org.example.breedservice.web;
+package org.example.breedservice.catalog;
 
 import org.example.breedservice.traits.Traits;
 
