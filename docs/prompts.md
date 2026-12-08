@@ -44,4 +44,11 @@ Standing instructions: [CLAUDE.md](../CLAUDE.md), the course's 23 GoF patterns, 
 | 35 | "Fix the cash bug." | Red: `PaymentStrategyTest.exactCashPaysTotalWithRoundingError` (pays $6.80 for 3.10 + 3.70 = 6.800000000000001). Green: `CashPayment.pay` compares and gives change in whole cents. Suite: 72/72 pass. |
 | 36 | "Add the request to response walkthrough and README." | Added a step-by-step walk-through of one order to refactoring.md, and a README on how to run the app and tests in IntelliJ. |
 
-Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml` (Graphviz required).
+## Part 2: dog adoption helper (distributed)
+
+| # | Prompt (summary) | Result |
+| --- | --- | --- |
+| 1 | "Let's move on to Part 2." Chose a small web page, creating the projects myself in IntelliJ, and a log plus fake inbox for notifications. | Plan and project settings: three Spring Boot 4 projects in `dog_adoption` (`breed-service` with Spring Web; `match-inquiry-service` with Spring Web and Spring for RabbitMQ; `notification-worker` with Spring for RabbitMQ and Java Mail Sender), packages `org.example.<service>`. |
+| 2 | "Start the Part 2 docs." | `dog_adoption/docs/design.md`: context, FR1–FR10, NFR1–NFR5, UC1–UC5 with Given/When/Then cases, service boundaries, data responsibilities, communication flow, REST API, why this architecture, 7 patterns (Adapter, Proxy, Strategy, Builder, Factory method, Mediator, Observer; Facade and Chain of Responsibility planned as refactorings). PlantUML: use case, deployment and message flow, quiz and inquiry sequences, one class diagram per service. |
+
+Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml dog_adoption/uml/*.puml` (Graphviz required).

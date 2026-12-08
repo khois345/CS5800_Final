@@ -1,0 +1,33 @@
+@startuml
+
+title Dog Adoption Helper - Send an Inquiry and Get Notified
+
+actor "Future owner" as Owner
+participant "Web page" as Page
+participant "match-inquiry-service" as Match
+participant "breed-service" as Breed
+queue "RabbitMQ\n(inquiries exchange)" as MQ
+participant "Notify listener" as Notify
+participant "NotifierFactory" as Factory
+participant "Audit listener" as Audit
+participant "Mailpit" as Mail
+
+Owner -> Page : fill in the inquiry for beagle
+Page -> Match : POST /api/inquiries
+Match -> Match : check required fields and email
+Match -> Breed : GET /api/breeds
+Breed --> Match : 200 OK, breed list (beagle is in it)
+Match -> Match : build and store inquiry #1
+Match -> MQ : publish inquiry #1
+Match --> Page : 201 Created, inquiry #1
+Page --> Owner : "Inquiry #1 sent"
+
+' Later, and independent of the request above
+MQ -> Notify : inquiry #1 (own queue)
+Notify -> Factory : notifier for "email"
+Factory --> Notify : email notifier
+Notify -> Mail : send confirmation email
+MQ -> Audit : inquiry #1 (own queue)
+Audit -> Audit : write audit line
+
+@enduml

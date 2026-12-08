@@ -1,0 +1,65 @@
+@startuml
+
+title notification-worker - Class Diagram
+
+package "notify (Factory method)" {
+
+    interface Notifier {
+        + notify(inquiry : InquiryMessage) : void
+    }
+
+    class EmailNotifier {
+        - mail : JavaMailSender
+        --
+        + EmailNotifier(mail : JavaMailSender)
+        ..
+        + notify(inquiry : InquiryMessage) : void
+    }
+
+    class LogNotifier {
+        + notify(inquiry : InquiryMessage) : void
+    }
+
+    class NotifierFactory {
+        - mail : JavaMailSender
+        --
+        + create(contactMethod : String) : Notifier
+    }
+}
+
+package "listen (Observer subscribers)" {
+
+    class NotifyListener <<queue inquiry.notify>> {
+        - factory : NotifierFactory
+        --
+        + onInquiry(inquiry : InquiryMessage) : void
+    }
+
+    class AuditListener <<queue inquiry.audit>> {
+        + onInquiry(inquiry : InquiryMessage) : void
+    }
+
+    class InquiryMessage <<record>> {
+        + id : int
+        + breed : String
+        + buyerName : String
+        + email : String
+        + contactMethod : String
+        + message : String
+    }
+}
+
+Notifier <|.. EmailNotifier
+Notifier <|.. LogNotifier
+
+' Aggregation (passed in by Spring)
+NotifierFactory o-- JavaMailSender
+EmailNotifier o-- JavaMailSender
+NotifyListener o-- NotifierFactory
+
+' Uses
+NotifierFactory ..> Notifier : creates
+NotifyListener ..> InquiryMessage : receives
+AuditListener ..> InquiryMessage : receives
+
+@enduml

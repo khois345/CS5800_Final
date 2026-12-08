@@ -1,0 +1,31 @@
+@startuml
+
+title Dog Adoption Helper - Take the Quiz
+
+actor "Future owner" as Owner
+participant "Web page" as Page
+participant "match-inquiry-service" as Match
+participant "MatchStrategy" as Strategy
+participant "breed-service" as Breed
+
+Owner -> Page : answer the four questions
+Page -> Match : POST /api/matches (quiz answers)
+Match -> Breed : GET /api/traits
+Breed --> Match : 200 OK, traits for every known breed
+
+' What matters most picks the scoring rule (Strategy)
+Match -> Match : pick the rule for "what matters most"
+loop each breed
+    Match -> Strategy : score this breed
+    Strategy --> Match : score and reason
+end
+Match -> Match : keep the best 3
+
+Match --> Page : 200 OK, top 3 breeds
+loop each of the 3 breeds
+    Page -> Breed : GET /api/breeds/{name}
+    Breed --> Page : 200 OK, photos and traits
+end
+Page --> Owner : show the 3 matches with photos
+
+@enduml

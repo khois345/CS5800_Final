@@ -1,0 +1,117 @@
+@startuml
+
+title match-inquiry-service - Class Diagram
+
+package "match (Strategy)" {
+
+    interface MatchStrategy {
+        + score(traits : Traits, answers : QuizAnswers) : Match
+    }
+
+    class ApartmentFriendly
+    class ActiveOwner
+    class FamilyWithKids
+
+    class Matcher {
+        + topThree(answers : QuizAnswers, all : List<Traits>) : List<Match>
+        - strategyFor(priority : String) : MatchStrategy
+    }
+
+    class QuizAnswers <<record>> {
+        + home : String
+        + activity : String
+        + kids : boolean
+        + priority : String
+    }
+
+    class Match <<record>> {
+        + breed : String
+        + score : int
+        + reason : String
+    }
+}
+
+package "inquiry (Builder)" {
+
+    class Inquiry {
+        - id : int
+        - breed : String
+        - buyerName : String
+        - email : String
+        - contactMethod : String
+        - phone : String
+        - message : String
+        --
+        + {static} builder() : Builder
+        + getPhone() : Optional<String>
+        + getMessage() : Optional<String>
+    }
+
+    class "Inquiry.Builder" as Builder {
+        + breed(breed : String) : Builder
+        + buyerName(name : String) : Builder
+        + email(email : String) : Builder
+        + contactMethod(method : String) : Builder
+        + phone(phone : String) : Builder
+        + message(message : String) : Builder
+        + build() : Inquiry
+    }
+
+    class InquiryStore {
+        - inquiries : Map<Integer, Inquiry>
+        --
+        + save(inquiry : Inquiry) : Inquiry
+        + find(id : int) : Optional<Inquiry>
+    }
+
+    class InquiryPublisher {
+        - rabbit : RabbitTemplate
+        --
+        + publish(inquiry : Inquiry) : void
+    }
+}
+
+package "web" {
+
+    class MatchController {
+        + matches(answers : QuizAnswers) : List<Match>
+    }
+
+    class InquiryController {
+        + create(request : InquiryRequest) : ResponseEntity
+        + find(id : int) : Inquiry
+    }
+
+    class Traits <<record>> {
+        + breed : String
+        + size : String
+        + energy : String
+        + goodWithKids : boolean
+        + apartmentFriendly : boolean
+    }
+
+    class BreedClient {
+        - http : RestClient
+        --
+        + traits() : List<Traits>
+        + exists(breed : String) : boolean
+    }
+}
+
+MatchStrategy <|.. ApartmentFriendly
+MatchStrategy <|.. ActiveOwner
+MatchStrategy <|.. FamilyWithKids
+
+Inquiry +-- Builder
+Builder ..> Inquiry : builds
+
+Matcher ..> MatchStrategy : picks one per request
+MatchController o-- Matcher
+MatchController o-- BreedClient
+InquiryController o-- BreedClient
+InquiryController o-- InquiryStore
+InquiryController o-- InquiryPublisher
+InquiryController ..> Builder : builds inquiry
+BreedClient ..> Traits : reads from breed-service JSON
+
+@enduml

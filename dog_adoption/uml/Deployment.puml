@@ -1,0 +1,34 @@
+@startuml
+
+title Dog Adoption Helper - Deployment and Message Flow
+
+actor "Future owner\n(browser)" as Browser
+
+node "Docker Compose" {
+    component "breed-service:8081\nweb page + breed REST API" as BREED
+    component "match-inquiry-service:8082\nquiz + inquiry REST API" as MATCH
+    queue "RabbitMQ\nfanout exchange: inquiries" as MQ
+    component "notification-worker" as WORKER
+    component "Mailpit\ntest inbox :8025" as MAIL
+}
+
+cloud "Dog CEO API\ndog.ceo/api" as DOGCEO
+
+' Synchronous REST
+Browser --> BREED : GET /api/breeds\nGET /api/breeds/{name}
+Browser --> MATCH : POST /api/matches\nPOST /api/inquiries\nGET /api/inquiries/{id}
+MATCH --> BREED : GET /api/traits\nGET /api/breeds
+BREED --> DOGCEO : GET /breeds/list/all\nGET /breed/{name}/images/random/3
+
+' Asynchronous messages
+MATCH ..> MQ : publish inquiry.created
+MQ ..> WORKER : queue inquiry.notify
+MQ ..> WORKER : queue inquiry.audit
+WORKER --> MAIL : SMTP: confirmation email
+
+legend right
+    solid arrow: synchronous call (REST, HTTPS, SMTP)
+    dashed arrow: asynchronous message (RabbitMQ)
+endlegend
+
+@enduml

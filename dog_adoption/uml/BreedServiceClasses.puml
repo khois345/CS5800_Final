@@ -1,0 +1,83 @@
+@startuml
+
+title breed-service - Class Diagram
+
+package "source (Adapter + Proxy)" {
+
+    interface BreedSource {
+        + allBreeds() : List<String>
+        + photos(breed : String, count : int) : List<String>
+    }
+
+    class DogCeoAdapter {
+        - http : RestClient
+        --
+        + DogCeoAdapter(http : RestClient)
+        ..
+        + allBreeds() : List<String>
+        + photos(breed : String, count : int) : List<String>
+    }
+
+    class CachingBreedSource {
+        - real : BreedSource
+        - breeds : List<String>
+        --
+        + CachingBreedSource(real : BreedSource)
+        ..
+        + allBreeds() : List<String>
+        + photos(breed : String, count : int) : List<String>
+    }
+
+    class BreedSourceException
+}
+
+package "traits" {
+
+    class Traits <<record>> {
+        + breed : String
+        + size : String
+        + energy : String
+        + goodWithKids : boolean
+        + apartmentFriendly : boolean
+    }
+
+    class TraitCatalog {
+        - traits : Map<String, Traits>
+        --
+        + find(breed : String) : Optional<Traits>
+        + all() : List<Traits>
+    }
+}
+
+package "web" {
+
+    class BreedController {
+        + breeds(search : String) : List<String>
+        + breed(name : String) : BreedDetails
+        + traits() : List<Traits>
+    }
+
+    class BreedDetails <<record>> {
+        + name : String
+        + photos : List<String>
+        + traits : Optional<Traits>
+    }
+}
+
+class RuntimeException
+
+BreedSource <|.. DogCeoAdapter
+BreedSource <|.. CachingBreedSource
+RuntimeException <|-- BreedSourceException
+
+' Aggregation (passed in)
+CachingBreedSource o-- BreedSource : real source
+BreedController o-- BreedSource
+BreedController o-- TraitCatalog
+
+' Uses
+DogCeoAdapter ..> BreedSourceException : throws when Dog CEO fails
+BreedController ..> BreedDetails : returns
+TraitCatalog *-- "many" Traits
+
+@enduml

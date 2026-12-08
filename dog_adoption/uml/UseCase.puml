@@ -1,0 +1,36 @@
+@startuml
+
+title Dog Adoption Helper - Use Cases
+
+left to right direction
+
+actor "Future owner" as Owner
+
+rectangle "Dog Adoption Helper" {
+    usecase "Take the quiz" as UC3
+    usecase "Browse breeds" as UC1
+    usecase "View breed details" as UC2
+    usecase "Send an inquiry" as UC4
+    usecase "Get notified" as UC5
+}
+
+actor "Dog CEO API" as DogCeo
+actor Breeder
+
+' Future owner
+Owner -- UC3
+Owner -- UC1
+Owner -- UC2
+Owner -- UC4
+
+' Sending an inquiry always triggers the notification
+UC4 ..> UC5 : <<include>>
+
+' Breed data comes from Dog CEO
+UC1 -- DogCeo
+UC2 -- DogCeo
+
+' The breeder reads the audit log
+UC5 -- Breeder
+
+@enduml
