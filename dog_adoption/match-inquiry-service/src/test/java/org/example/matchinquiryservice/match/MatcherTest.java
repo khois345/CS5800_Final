@@ -16,7 +16,7 @@ public class MatcherTest {
                 new Traits("beagle", "medium", "high", true, false),
                 new Traits("chihuahua", "small", "medium", false, true));
 
-        List<Match> top = new Matcher().topThree(new QuizAnswers("house", "high", false, "activity"), all);
+        List<Match> top = new Matcher().topThree(new QuizAnswers("house", "high", false, "any", "activity"), all);
 
         assertEquals(3, top.size());
         assertTrue(top.get(0).score() >= top.get(1).score());

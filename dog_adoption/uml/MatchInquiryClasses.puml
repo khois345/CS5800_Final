@@ -11,6 +11,7 @@ package "match (Strategy)" {
     class ApartmentFriendly
     class ActiveOwner
     class FamilyWithKids
+    class RightSize
 
     class Matcher {
         + topThree(answers : QuizAnswers, all : List<Traits>) : List<Match>
@@ -21,6 +22,7 @@ package "match (Strategy)" {
         + home : String
         + activity : String
         + kids : boolean
+        + size : String
         + priority : String
     }
 
@@ -101,6 +103,7 @@ package "web" {
 MatchStrategy <|.. ApartmentFriendly
 MatchStrategy <|.. ActiveOwner
 MatchStrategy <|.. FamilyWithKids
+MatchStrategy <|.. RightSize
 
 Inquiry +-- Builder
 Builder ..> Inquiry : builds

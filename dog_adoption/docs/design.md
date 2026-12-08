@@ -19,7 +19,7 @@ Out of scope: user accounts, payments, a real breeder directory, real email deli
 | FR1 | List all dog breeds from the Dog CEO API, sorted by name, with a search by name. |
 | FR2 | Show one breed's details: up to 3 random photos from Dog CEO, plus our trait data (size, energy, good with kids, apartment friendly) when we have it. An unknown breed returns 404. |
 | FR3 | Breed names and photos are cached after the first call, so repeat requests don't call Dog CEO again. |
-| FR4 | Quiz: the person answers home type (apartment or house), activity level (low or high), whether they have young kids, and what matters most (apartment living, activity, or kids). The answers return the top 3 breeds with a score and a short reason. |
+| FR4 | Quiz: the person answers home type (apartment or house), activity level (low, medium or high), whether they have young kids, preferred size (small, medium, large or any), and what matters most (apartment living, activity, kids, or size). The answers return the top 3 breeds with a score and a short reason. |
 | FR5 | The "what matters most" answer picks the matching rule used to score breeds. |
 | FR6 | Send an inquiry about a breed with buyer name, email, how to be contacted (email or log only), and an optional phone and message. Name, email and an existing breed are required; the email must look like an email. Invalid inquiries return 400 with the reason. |
 | FR7 | A valid inquiry is stored, gets an id, returns 201 at once, and is published to the message broker. It can be looked up by id. |
@@ -64,6 +64,7 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 - Main flow: answer four questions → see the top 3 breeds with scores and reasons → open one (UC2) or send an inquiry (UC4).
 - Given an apartment, low activity, no kids, and "apartment living" matters most, when the quiz is submitted, then 3 breeds are returned, best first, and the top one is apartment friendly.
 - Given a house, high activity, and "activity" matters most, when the quiz is submitted, then the top breed has high energy.
+- Given a house, medium activity, small dogs preferred, and "size" matters most, when the quiz is submitted, then the top breed is small with medium energy.
 - Given young kids and "kids" matters most, when the quiz is submitted, then every returned breed is good with kids.
 - Given a missing or unknown answer, when the quiz is submitted, then 400 names the bad answer.
 
@@ -134,7 +135,7 @@ Source: [../uml/Deployment.puml](../uml/Deployment.puml)
 | --- | --- | --- |
 | Adapter | breed-service: `DogCeoAdapter implements BreedSource` | Dog CEO's JSON shape (`{"message": ..., "status": "success"}`) is not ours and can't be changed; the adapter converts it into our breed names and photo lists. |
 | Proxy | breed-service: `CachingBreedSource implements BreedSource` | Same interface as the adapter, but keeps the breed list after the first call so repeat requests skip the slow network call (the edge-cache idea). |
-| Strategy | match-inquiry-service: `MatchStrategy` (`ApartmentFriendly`, `ActiveOwner`, `FamilyWithKids`) | The scoring rule is chosen at run time from the "what matters most" answer; a new rule is one new class. |
+| Strategy | match-inquiry-service: `MatchStrategy` (`ApartmentFriendly`, `ActiveOwner`, `FamilyWithKids`, `RightSize`) | The scoring rule is chosen at run time from the "what matters most" answer; a new rule is one new class. |
 | Builder | match-inquiry-service: `Inquiry.builder()` | An inquiry has required fields (breed, name, email) and optional ones (phone, message). |
 | Factory method | notification-worker: `NotifierFactory.create(contactMethod)` returns `Notifier` (`EmailNotifier`, `LogNotifier`) | The listener never picks the concrete notifier; a new channel is one class plus one case. |
 | Mediator | RabbitMQ between match-inquiry-service and notification-worker | The services never call each other; each only talks to the broker, which delivers the messages. |

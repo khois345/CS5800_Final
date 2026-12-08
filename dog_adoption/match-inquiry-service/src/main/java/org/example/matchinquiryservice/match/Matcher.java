@@ -24,6 +24,7 @@ public class Matcher {
         return switch (priority) {
             case "apartment" -> new ApartmentFriendly();
             case "activity" -> new ActiveOwner();
+            case "size" -> new RightSize();
             default -> new FamilyWithKids();
         };
     }

@@ -20,6 +20,10 @@ public class FamilyWithKids implements MatchStrategy {
             score += 1;
             reasons.add("fine in an apartment");
         }
+        if (answers.sizeFits(traits)) {
+            score += 1;
+            reasons.add(traits.size() + " like you wanted");
+        }
         return new Match(traits.breed(), score, String.join(", ", reasons));
     }
 }

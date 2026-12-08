@@ -64,6 +64,20 @@ public class UC3TakeQuizAcceptanceTest {
     }
 
     @Test
+    void sizePriorityPutsABreedOfThatSizeFirst() {
+        // Given a house, medium activity, small dogs preferred, and "size" matters most
+        String answers = """
+                {"home": "house", "activity": "medium", "kids": false, "size": "small", "priority": "size"}""";
+
+        // When the quiz is submitted
+        HttpResponse<String> response = post(answers);
+
+        // Then the top breed is small with medium energy
+        assertEquals(200, response.statusCode());
+        assertTrue(response.body().startsWith("[{\"breed\":\"chihuahua\""));
+    }
+
+    @Test
     void kidsPriorityReturnsOnlyBreedsGoodWithKids() {
         // Given young kids and "kids" matters most
         String answers = """

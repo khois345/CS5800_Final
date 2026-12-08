@@ -124,7 +124,7 @@
 
         /* 3. Inquiry */
         .fields { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem 1.25rem; margin-bottom: 1.25rem; }
-        .fields .wide { grid-column: 1 / -1; }
+        .fields .wide, .questions .wide { grid-column: 1 / -1; }
         .optional { font-weight: 400; color: var(--muted); }
 
         .banner { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 8px; }
@@ -163,7 +163,7 @@
 
     <section aria-labelledby="quiz-title">
         <h2 id="quiz-title"><span class="step">2</span> Take the quiz</h2>
-        <p class="hint">Four questions, and we suggest the three breeds that fit you best.</p>
+        <p class="hint">Five questions, and we suggest the three breeds that fit you best.</p>
         <form id="quiz">
             <div class="questions">
                 <fieldset>
@@ -177,6 +177,7 @@
                     <legend>How active are you?</legend>
                     <div class="options">
                         <label><input type="radio" name="activity" value="low" required> Low</label>
+                        <label><input type="radio" name="activity" value="medium"> Medium</label>
                         <label><input type="radio" name="activity" value="high"> High</label>
                     </div>
                 </fieldset>
@@ -188,11 +189,21 @@
                     </div>
                 </fieldset>
                 <fieldset>
+                    <legend>What size of dog?</legend>
+                    <div class="options">
+                        <label><input type="radio" name="size" value="small" required> Small</label>
+                        <label><input type="radio" name="size" value="medium"> Medium</label>
+                        <label><input type="radio" name="size" value="large"> Large</label>
+                        <label><input type="radio" name="size" value="any"> Any size</label>
+                    </div>
+                </fieldset>
+                <fieldset class="wide">
                     <legend>What matters most?</legend>
                     <div class="options">
                         <label><input type="radio" name="priority" value="apartment" required> Apartment living</label>
                         <label><input type="radio" name="priority" value="activity"> My activity level</label>
                         <label><input type="radio" name="priority" value="kids"> Good with kids</label>
+                        <label><input type="radio" name="priority" value="size"> The right size</label>
                     </div>
                 </fieldset>
             </div>
@@ -340,7 +351,7 @@
         event.preventDefault();
         const form = new FormData(quiz);
         const answers = {home: form.get("home"), activity: form.get("activity"),
-            kids: form.get("kids") === "true", priority: form.get("priority")};
+            kids: form.get("kids") === "true", size: form.get("size"), priority: form.get("priority")};
         try {
             const top = await postJson(MATCH_SERVICE + "/api/matches", answers);
             const ol = el("ol");

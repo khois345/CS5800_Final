@@ -11,7 +11,7 @@ public class MatchStrategyTest {
 
     @Test
     void apartmentFriendlyScoresSmallCalmApartmentDogsHigher() {
-        QuizAnswers answers = new QuizAnswers("apartment", "low", false, "apartment");
+        QuizAnswers answers = new QuizAnswers("apartment", "low", false, "any", "apartment");
         MatchStrategy rule = new ApartmentFriendly();
 
         assertTrue(rule.score(pug, answers).score() > rule.score(husky, answers).score());
@@ -19,7 +19,7 @@ public class MatchStrategyTest {
 
     @Test
     void activeOwnerScoresHighEnergyDogsHigher() {
-        QuizAnswers answers = new QuizAnswers("house", "high", false, "activity");
+        QuizAnswers answers = new QuizAnswers("house", "high", false, "any", "activity");
         MatchStrategy rule = new ActiveOwner();
 
         assertTrue(rule.score(husky, answers).score() > rule.score(pug, answers).score());
@@ -27,10 +27,18 @@ public class MatchStrategyTest {
 
     @Test
     void familyWithKidsGivesZeroToDogsNotGoodWithKids() {
-        QuizAnswers answers = new QuizAnswers("house", "low", true, "kids");
+        QuizAnswers answers = new QuizAnswers("house", "low", true, "any", "kids");
         MatchStrategy rule = new FamilyWithKids();
 
         assertEquals(0, rule.score(chihuahua, answers).score());
         assertTrue(rule.score(pug, answers).score() > 0);
+    }
+
+    @Test
+    void rightSizeScoresThePreferredSizeHigher() {
+        QuizAnswers answers = new QuizAnswers("house", "medium", false, "large", "size");
+        MatchStrategy rule = new RightSize();
+
+        assertTrue(rule.score(husky, answers).score() > rule.score(pug, answers).score());
     }
 }
