@@ -21,7 +21,7 @@ Out of scope: user accounts, payments, a real breeder directory, real email deli
 | FR3 | Breed names and photos are cached after the first call, so repeat requests don't call Dog CEO again. |
 | FR4 | Quiz: the person answers home type (apartment or house), activity level (low, medium or high), whether they have young kids, preferred size (small, medium, large or any), and what matters most (apartment living, activity, kids, or size). The answers return the top 3 breeds with a score and a short reason. |
 | FR5 | The "what matters most" answer picks the matching rule used to score breeds. |
-| FR6 | Send an inquiry about a breed with buyer name, email, how to be contacted (email or log only), and an optional phone and message. Name, email and an existing breed are required; the email must look like an email. Invalid inquiries return 400 with the reason. |
+| FR6 | Send an inquiry about a breed with buyer name, email, how to be contacted (email or log only), and an optional phone and message. Name, email and an existing breed are required; the email must look like an email; the contact method, if given, must be email or log. Invalid inquiries return 400 with the reason. |
 | FR7 | A valid inquiry is stored, gets an id, returns 201 at once, and is published to the message broker. It can be looked up by id. |
 | FR8 | The notification worker receives every inquiry and contacts the buyer the way they asked: an email to the test inbox, or a log line. |
 | FR9 | Every inquiry is also written to an audit log by a second, independent subscriber. |
@@ -74,6 +74,7 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 - Given a missing name, when it is submitted, then 400 "Buyer name is required".
 - Given the email "ana-at-mail", when it is submitted, then 400 "Email must look like name@example.com".
 - Given a breed that doesn't exist, when it is submitted, then 400 "Unknown breed: X".
+- Given the contact method "pigeon", when it is submitted, then 400 "Contact method must be email or log".
 - Given an inquiry id that doesn't exist, when it is fetched, then 404 is returned.
 
 **UC5 Get notified** (FR8, FR9, FR10)
@@ -137,12 +138,12 @@ Source: [../uml/Deployment.puml](../uml/Deployment.puml)
 | Proxy | breed-service: `CachingBreedSource implements BreedSource` | Same interface as the adapter, but keeps the breed list after the first call so repeat requests skip the slow network call (the edge-cache idea). |
 | Facade | breed-service: `BreedCatalogFacade` (`search`, `details`, `allTraits`) | A breed page needs the breed list, photos and trait data; the controllers make one call instead of knowing the breed source and the trait catalog. Added by refactoring (see [refactoring.md](refactoring.md)). |
 | Strategy | match-inquiry-service: `MatchStrategy` (`ApartmentFriendly`, `ActiveOwner`, `FamilyWithKids`, `RightSize`) | The scoring rule is chosen at run time from the "what matters most" answer; a new rule is one new class. |
+| Chain of Responsibility | match-inquiry-service: `InquiryCheck` (`RequiredFields` → `EmailFormat` → `KnownContactMethod` → `BreedExists`), linked in `InquiryCheckConfig` | Each check rejects the inquiry or passes it on; the order matters (cheap local checks before the network call to breed-service), and a check can be added or moved without touching the others or the controller. Added by refactoring (see [refactoring.md](refactoring.md)). |
 | Builder | match-inquiry-service: `Inquiry.builder()` | An inquiry has required fields (breed, name, email) and optional ones (phone, message). |
 | Factory method | notification-worker: `NotifierFactory.create(contactMethod)` returns `Notifier` (`EmailNotifier`, `LogNotifier`) | The listener never picks the concrete notifier; a new channel is one class plus one case. |
 | Mediator | RabbitMQ between match-inquiry-service and notification-worker | The services never call each other; each only talks to the broker, which delivers the messages. |
 | Observer | Fanout exchange `inquiries`; the notify and audit listeners each subscribe with their own queue | Several subscribers react to one event; a new subscriber is added without touching the publisher. |
 
-One more is planned as a refactoring: a **Chain of Responsibility** for inquiry validation (required fields, then email format, then breed exists).
 
 ### Relationships
 
@@ -151,6 +152,7 @@ One more is planned as a refactoring: a **Chain of Responsibility** for inquiry 
 - `DogCeoAdapter` → `RestClient`: **aggregation**, passed in by Spring.
 - `BreedCatalogFacade` → `BreedSource` and `TraitCatalog`: **aggregation**, both passed in by Spring; `BreedController` and `TraitController` hold only the facade.
 - `NotifierFactory` → `JavaMailSender`: **aggregation**, passed in by Spring. The factory creates `EmailNotifier` (handing it the mail sender) or `LogNotifier` with `new` in a `switch`.
+- `InquiryCheck` is an **abstract class** (is-a): every check shares the code that passes the request on. Each check → the next `InquiryCheck`: **aggregation**, passed into the constructor by `InquiryCheckConfig`. `BreedExists` → `BreedClient`: **aggregation**.
 - `Inquiry.Builder` → `Inquiry`: the builder creates the inquiry with `new` in `build()`.
 
 ## 5. UML

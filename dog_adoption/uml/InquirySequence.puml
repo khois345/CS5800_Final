@@ -14,8 +14,9 @@ participant "Mailpit" as Mail
 
 Owner -> Page : fill in the inquiry for beagle
 Page -> Match : POST /api/inquiries
-Match -> Match : check required fields and email
-Match -> Breed : GET /api/breeds
+' Chain of Responsibility: each check rejects (400) or passes on
+Match -> Match : check required fields, email, contact method
+Match -> Breed : GET /api/breeds (last check: breed exists)
 Breed --> Match : 200 OK, breed list (beagle is in it)
 Match -> Match : build and store inquiry #1
 Match -> MQ : publish inquiry #1

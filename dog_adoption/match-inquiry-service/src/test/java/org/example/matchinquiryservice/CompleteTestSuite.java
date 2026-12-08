@@ -5,6 +5,7 @@ import org.example.matchinquiryservice.inquiry.InquiryPublisherTest;
 import org.example.matchinquiryservice.inquiry.InquiryStoreTest;
 import org.example.matchinquiryservice.match.MatchStrategyTest;
 import org.example.matchinquiryservice.match.MatcherTest;
+import org.example.matchinquiryservice.validate.InquiryCheckTest;
 import org.example.matchinquiryservice.web.BreedClientTest;
 import org.example.matchinquiryservice.web.CorsTest;
 import org.junit.platform.suite.api.SelectClasses;
@@ -21,6 +22,7 @@ import org.junit.platform.suite.api.Suite;
         InquiryBuilderTest.class,
         InquiryStoreTest.class,
         InquiryPublisherTest.class,
+        InquiryCheckTest.class,
 
         // Acceptance tests, one class per use case
         UC3TakeQuizAcceptanceTest.class,

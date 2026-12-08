@@ -73,6 +73,25 @@ package "inquiry (Builder)" {
     }
 }
 
+package "validate (Chain of Responsibility)" {
+
+    abstract class InquiryCheck {
+        - next : InquiryCheck
+        --
+        + check(request : InquiryRequest) : void
+        # {abstract} verify(request : InquiryRequest) : void
+    }
+
+    class RequiredFields
+    class EmailFormat
+    class KnownContactMethod
+    class BreedExists
+
+    class InquiryCheckConfig {
+        + inquiryChecks(breeds : BreedClient) : InquiryCheck
+    }
+}
+
 package "web" {
 
     class MatchController {
@@ -111,7 +130,14 @@ Builder ..> Inquiry : builds
 Matcher ..> MatchStrategy : picks one per request
 MatchController o-- Matcher
 MatchController o-- BreedClient
-InquiryController o-- BreedClient
+InquiryController o-- InquiryCheck : first check
+InquiryCheck <|-- RequiredFields
+InquiryCheck <|-- EmailFormat
+InquiryCheck <|-- KnownContactMethod
+InquiryCheck <|-- BreedExists
+InquiryCheck o-- InquiryCheck : next
+BreedExists o-- BreedClient
+InquiryCheckConfig ..> InquiryCheck : links in order
 InquiryController o-- InquiryStore
 InquiryController o-- InquiryPublisher
 InquiryController ..> Builder : builds inquiry

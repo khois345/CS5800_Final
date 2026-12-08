@@ -103,6 +103,20 @@ public class UC4SendInquiryAcceptanceTest {
     }
 
     @Test
+    void unknownContactMethodReturns400() {
+        // Given a contact method the worker can't handle
+        String inquiry = """
+                {"breed": "beagle", "buyerName": "Ana", "email": "ana@example.com", "contactMethod": "pigeon"}""";
+
+        // When it is submitted
+        HttpResponse<String> response = send("POST", "/api/inquiries", inquiry);
+
+        // Then 400 "Contact method must be email or log"
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains("Contact method must be email or log"));
+    }
+
+    @Test
     void unknownInquiryIdReturns404() {
         // Given an inquiry id that doesn't exist
         // When it is fetched
