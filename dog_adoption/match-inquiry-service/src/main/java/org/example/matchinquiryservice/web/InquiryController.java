@@ -3,6 +3,7 @@ package org.example.matchinquiryservice.web;
 import org.example.matchinquiryservice.inquiry.Inquiry;
 import org.example.matchinquiryservice.inquiry.InquiryPublisher;
 import org.example.matchinquiryservice.inquiry.InquiryStore;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,11 +29,29 @@ public class InquiryController {
 
     @PostMapping
     public ResponseEntity<Map<String, Object>> create(@RequestBody InquiryRequest request) {
-        return ResponseEntity.ok().build();
+        if (request.buyerName() == null || request.buyerName().isBlank()) {
+            throw new IllegalArgumentException("Buyer name is required");
+        }
+        if (request.email() == null || !request.email().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+            throw new IllegalArgumentException("Email must look like name@example.com");
+        }
+        if (request.breed() == null || !breeds.exists(request.breed())) {
+            throw new IllegalArgumentException("Unknown breed: " + request.breed());
+        }
+        Inquiry inquiry = store.save(Inquiry.builder()
+                .breed(request.breed())
+                .buyerName(request.buyerName())
+                .email(request.email())
+                .contactMethod(request.contactMethod())
+                .phone(request.phone())
+                .message(request.message())
+                .build());
+        publisher.publish(inquiry);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", inquiry.getId(), "status", "SENT"));
     }
 
     @GetMapping("/{id}")
-    public Inquiry find(@PathVariable int id) {
-        return null;
+    public ResponseEntity<Inquiry> find(@PathVariable int id) {
+        return ResponseEntity.of(store.find(id));
     }
 }

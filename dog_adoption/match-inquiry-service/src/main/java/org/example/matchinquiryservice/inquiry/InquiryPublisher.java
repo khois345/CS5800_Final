@@ -15,5 +15,8 @@ public class InquiryPublisher {
     }
 
     public void publish(Inquiry inquiry) {
+        InquiryMessage message = new InquiryMessage(inquiry.getId(), inquiry.getBreed(), inquiry.getBuyerName(),
+                inquiry.getEmail(), inquiry.getContactMethod(), inquiry.getMessage().orElse(""));
+        rabbit.convertAndSend(EXCHANGE, "", message); // fanout ignores the routing key
     }
 }

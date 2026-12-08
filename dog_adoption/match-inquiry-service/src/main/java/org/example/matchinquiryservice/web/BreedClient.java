@@ -20,6 +20,9 @@ public class BreedClient {
     }
 
     public boolean exists(String breed) {
-        return false;
+        List<String> names = http.get().uri("/api/breeds").retrieve()
+                .body(new ParameterizedTypeReference<List<String>>() {
+                });
+        return names.contains(breed);
     }
 }

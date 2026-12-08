@@ -16,14 +16,15 @@ public class Inquiry {
     private final String phone;
     private final String message;
 
-    private Inquiry(int id, Builder builder) {
+    private Inquiry(int id, String breed, String buyerName, String email, String contactMethod, String phone,
+                    String message) {
         this.id = id;
-        this.breed = builder.breed;
-        this.buyerName = builder.buyerName;
-        this.email = builder.email;
-        this.contactMethod = builder.contactMethod;
-        this.phone = builder.phone;
-        this.message = builder.message;
+        this.breed = breed;
+        this.buyerName = buyerName;
+        this.email = email;
+        this.contactMethod = contactMethod;
+        this.phone = phone;
+        this.message = message;
     }
 
     public static Builder builder() {
@@ -32,7 +33,7 @@ public class Inquiry {
 
     /** A copy with the id the store gave it. */
     Inquiry withId(int newId) {
-        return this;
+        return new Inquiry(newId, breed, buyerName, email, contactMethod, phone, message);
     }
 
     public int getId() {
@@ -72,31 +73,39 @@ public class Inquiry {
         private String message;
 
         public Builder breed(String breed) {
+            this.breed = breed;
             return this;
         }
 
         public Builder buyerName(String buyerName) {
+            this.buyerName = buyerName;
             return this;
         }
 
         public Builder email(String email) {
+            this.email = email;
             return this;
         }
 
         public Builder contactMethod(String contactMethod) {
+            if (contactMethod != null) {
+                this.contactMethod = contactMethod;
+            }
             return this;
         }
 
         public Builder phone(String phone) {
+            this.phone = phone;
             return this;
         }
 
         public Builder message(String message) {
+            this.message = message;
             return this;
         }
 
         public Inquiry build() {
-            return new Inquiry(0, this);
+            return new Inquiry(0, breed, buyerName, email, contactMethod, phone, message);
         }
     }
 }

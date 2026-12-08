@@ -60,5 +60,6 @@ Most steps come in pairs. **Red**: empty classes plus tests that fail on purpose
 | 8 | "next" | Use case 3 (quiz), red: breed-service shares its trait data, and match-inquiry-service gets empty scoring rules (Strategy). 11 tests fail. |
 | 9 | "next" | Use case 3, green: three scoring rules (apartment living, active owner, family with kids); the "what matters most" answer picks the rule, and the best 3 breeds come back with a reason. A bad answer gets a clear error. All tests pass (15 and 9), and it works with both services running together. |
 | 10 | "next" | Use case 4 (send an inquiry), red: an empty inquiry builder (Builder), inquiry storage and message sender for RabbitMQ (faked in tests). 10 tests fail. |
+| 11 | "next pls" | Use case 4, green: an inquiry is checked (name, email format, breed exists), given the next id, kept in memory, and sent to RabbitMQ as JSON on the `inquiries` fanout exchange; the page gets 201 with the id straight away, and the inquiry can be fetched by id. The checks are a plain if/else chain for now, to be refactored later. 19/19 pass. |
 
 Render diagrams: `java -jar plantuml.jar -charset UTF-8 -tpng coffee_shop/uml/*.puml dog_adoption/uml/*.puml` (Graphviz required).
