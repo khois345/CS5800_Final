@@ -31,6 +31,8 @@ public class TraitCatalog {
     }
 
     public List<Traits> all() {
-        return List.of();
+        return traits.values().stream()
+                .sorted(java.util.Comparator.comparing(Traits::breed))
+                .toList();
     }
 }

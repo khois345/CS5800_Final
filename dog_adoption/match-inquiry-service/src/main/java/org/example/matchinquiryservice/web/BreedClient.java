@@ -1,6 +1,7 @@
 package org.example.matchinquiryservice.web;
 
 import org.example.matchinquiryservice.match.Traits;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public class BreedClient {
     }
 
     public List<Traits> traits() {
-        return List.of();
+        return http.get().uri("/api/traits").retrieve().body(new ParameterizedTypeReference<List<Traits>>() {
+        });
     }
 }
