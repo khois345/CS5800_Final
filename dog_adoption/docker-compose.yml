@@ -1,0 +1,54 @@
+# Starts the whole Part 2 system: docker compose up --build
+# Web page: http://localhost:8081   RabbitMQ dashboard: http://localhost:15672 (guest/guest)   Test inbox: http://localhost:8025
+
+services:
+
+  # Message broker: the inquiries fanout exchange and the worker's queues
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Test mail server with a web inbox; no real email leaves the machine
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  # Our breed REST API and the web page; calls the public Dog CEO API
+  breed-service:
+    build: ./breed-service
+    ports:
+      - "8081:8081"
+
+  # Quiz and inquiry REST API; calls breed-service and publishes inquiries
+  match-inquiry-service:
+    build: ./match-inquiry-service
+    ports:
+      - "8082:8082"
+    environment:
+      BREEDSERVICE_BASEURL: http://breed-service:8081
+      SPRING_RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      breed-service:
+        condition: service_started
+
+  # Listens for inquiries; emails buyers (to Mailpit) and writes the audit log
+  notification-worker:
+    build: ./notification-worker
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_MAIL_HOST: mailpit
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
