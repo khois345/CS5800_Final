@@ -50,8 +50,9 @@ Each use case's acceptance criteria are written as Given/When/Then; each becomes
 **UC1 Browse breeds** (FR1, FR3)
 - Main flow: open the page → see all breeds → type part of a name to filter.
 - Given Dog CEO returns its breed list, when the owner opens the breed list, then all breeds are shown sorted by name.
+- Given Dog CEO returns its breed list, when the owner searches for "RET", then only breeds containing it are shown, ignoring case.
 - Given the breed list was loaded once, when it is requested again, then Dog CEO is not called a second time.
-- Given Dog CEO is unreachable, when the owner opens the breed list, then the API returns 503 with "Breed data is unavailable, try again later".
+- Given Dog CEO is unreachable or failing, when the owner opens the breed list, then the API returns 503 with "Breed data is unavailable, try again later".
 
 **UC2 View breed details** (FR2, FR3)
 - Main flow: pick a breed → see photos and traits.
