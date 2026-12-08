@@ -24,6 +24,10 @@ public class FakeBreedService implements AutoCloseable {
              {"breed":"standard poodle","size":"large","energy":"medium","goodWithKids":true,"apartmentFriendly":false},
              {"breed":"toy poodle","size":"small","energy":"medium","goodWithKids":false,"apartmentFriendly":true}]""";
 
+    /** A few breed names, as GET /api/breeds returns them. */
+    public static final String BREEDS = """
+            ["affenpinscher","beagle","golden retriever","pug"]""";
+
     private final HttpServer server;
 
     private FakeBreedService(HttpServer server) {
@@ -35,6 +39,14 @@ public class FakeBreedService implements AutoCloseable {
             HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
             server.createContext("/api/traits", exchange -> {
                 byte[] bytes = TRAITS.getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, bytes.length);
+                try (OutputStream out = exchange.getResponseBody()) {
+                    out.write(bytes);
+                }
+            });
+            server.createContext("/api/breeds", exchange -> {
+                byte[] bytes = BREEDS.getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json");
                 exchange.sendResponseHeaders(200, bytes.length);
                 try (OutputStream out = exchange.getResponseBody()) {

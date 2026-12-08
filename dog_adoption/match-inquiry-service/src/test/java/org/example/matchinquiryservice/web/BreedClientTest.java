@@ -25,4 +25,12 @@ public class BreedClientTest {
         assertEquals("beagle", traits.get(0).breed());
         assertTrue(traits.get(0).goodWithKids());
     }
+
+    @Test
+    void existsChecksTheBreedList() {
+        BreedClient client = new BreedClient(RestClient.create(breedService.baseUrl()));
+
+        assertTrue(client.exists("affenpinscher"));
+        assertFalse(client.exists("unicorn"));
+    }
 }

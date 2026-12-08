@@ -18,4 +18,8 @@ public class BreedClient {
         return http.get().uri("/api/traits").retrieve().body(new ParameterizedTypeReference<List<Traits>>() {
         });
     }
+
+    public boolean exists(String breed) {
+        return false;
+    }
 }

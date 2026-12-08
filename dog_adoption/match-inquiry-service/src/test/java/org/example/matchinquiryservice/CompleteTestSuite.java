@@ -1,5 +1,8 @@
 package org.example.matchinquiryservice;
 
+import org.example.matchinquiryservice.inquiry.InquiryBuilderTest;
+import org.example.matchinquiryservice.inquiry.InquiryPublisherTest;
+import org.example.matchinquiryservice.inquiry.InquiryStoreTest;
 import org.example.matchinquiryservice.match.MatchStrategyTest;
 import org.example.matchinquiryservice.match.MatcherTest;
 import org.example.matchinquiryservice.web.BreedClientTest;
@@ -13,9 +16,13 @@ import org.junit.platform.suite.api.Suite;
         MatchStrategyTest.class,
         MatcherTest.class,
         BreedClientTest.class,
+        InquiryBuilderTest.class,
+        InquiryStoreTest.class,
+        InquiryPublisherTest.class,
 
         // Acceptance tests, one class per use case
-        UC3TakeQuizAcceptanceTest.class
+        UC3TakeQuizAcceptanceTest.class,
+        UC4SendInquiryAcceptanceTest.class
 })
 public class CompleteTestSuite {
 }
