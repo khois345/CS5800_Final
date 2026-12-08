@@ -34,7 +34,19 @@ public class DogCeoAdapter implements BreedSource {
 
     @Override
     public List<String> photos(String breed, int count) {
-        return List.of();
+        try {
+            PhotoList response = http.get().uri("/breed/" + path(breed) + "/images/random/" + count)
+                    .retrieve().body(PhotoList.class);
+            return response.message();
+        } catch (RestClientException e) {
+            throw new BreedSourceException("Breed data is unavailable, try again later", e);
+        }
+    }
+
+    /** Our "golden retriever" is Dog CEO's "retriever/golden". */
+    private static String path(String breed) {
+        String[] words = breed.split(" ");
+        return words.length == 2 ? words[1] + "/" + words[0] : breed;
     }
 
     /** "retriever": ["golden"] becomes "golden retriever"; a breed with no sub-breeds keeps its name. */
@@ -47,5 +59,9 @@ public class DogCeoAdapter implements BreedSource {
 
     /** Dog CEO's shape: {"message": {"breed": ["sub-breed", ...]}, "status": "success"}. */
     private record BreedList(Map<String, List<String>> message, String status) {
+    }
+
+    /** Dog CEO's shape: {"message": ["https://images.dog.ceo/...jpg", ...], "status": "success"}. */
+    private record PhotoList(List<String> message, String status) {
     }
 }

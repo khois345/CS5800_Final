@@ -25,6 +25,6 @@ public class CachingBreedSource implements BreedSource {
 
     @Override
     public List<String> photos(String breed, int count) {
-        return List.of();
+        return real.photos(breed, count); // photos are random on purpose, so never cached
     }
 }
