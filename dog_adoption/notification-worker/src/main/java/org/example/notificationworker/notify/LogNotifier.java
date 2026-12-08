@@ -6,5 +6,7 @@ import org.example.notificationworker.listen.InquiryMessage;
 public class LogNotifier implements Notifier {
     @Override
     public void send(InquiryMessage inquiry) {
+        System.out.println("[LOG] Inquiry #" + inquiry.id() + " from " + inquiry.buyerName() + " about "
+                + inquiry.breed() + " (no email requested)");
     }
 }

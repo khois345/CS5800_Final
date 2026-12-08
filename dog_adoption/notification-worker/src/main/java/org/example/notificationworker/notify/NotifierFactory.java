@@ -17,6 +17,10 @@ public class NotifierFactory {
     }
 
     public Notifier create(String contactMethod) {
-        return null;
+        return switch (contactMethod) {
+            case "email" -> new EmailNotifier(mail);
+            case "log" -> new LogNotifier();
+            default -> throw new IllegalArgumentException("Unknown contact method: " + contactMethod);
+        };
     }
 }
