@@ -24,4 +24,4 @@ Open `src/test/java/CompleteTestSuite.java` and click the green run arrow next t
 - [docs/design.md](docs/design.md): context, requirements, use cases, architecture, design patterns, UML
 - [docs/refactoring.md](docs/refactoring.md): refactoring summary and how the code works from request to response
 - [uml/](uml/): PlantUML sources and rendered diagrams
-- [../docs/prompts.md](../docs/prompts.md): prompts used with Claude Code
+- [docs/prompts.md](docs/prompts.md): prompts used with Claude Code

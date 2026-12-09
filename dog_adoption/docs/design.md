@@ -187,4 +187,4 @@ Sources: [BreedServiceClasses.puml](../uml/BreedServiceClasses.puml), [MatchInqu
 
 ## 6. Prompts
 
-See [docs/prompts.md](../../docs/prompts.md).
+See [prompts.md](prompts.md).

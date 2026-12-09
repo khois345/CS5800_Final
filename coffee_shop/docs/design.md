@@ -146,4 +146,4 @@ Source: [../uml/OrderReadySequence.puml](../uml/OrderReadySequence.puml)
 
 ## 6. Prompts
 
-See [docs/prompts.md](../../docs/prompts.md).
+See [prompts.md](prompts.md).
