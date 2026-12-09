@@ -31,7 +31,7 @@ Each project (and each Part 2 service) has a `CompleteTestSuite` that runs all o
 | --- | --- |
 | coffee_shop | 73 |
 | breed-service | 19 |
-| match-inquiry-service | 28 |
+| match-inquiry-service | 29 |
 | notification-worker | 9 (needs Docker for a throwaway RabbitMQ) |
 
 ## AI instructions

@@ -3,7 +3,7 @@ package org.example.matchinquiryservice.match;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Favors apartment-friendly, small, calm breeds. */
+/** Favors apartment-friendly, small, calm breeds; with kids, also breeds good with kids. */
 public class ApartmentFriendly implements MatchStrategy {
     @Override
     public Match score(Traits traits, QuizAnswers answers) {
@@ -22,6 +22,10 @@ public class ApartmentFriendly implements MatchStrategy {
         if (answers.energyFits(traits)) {
             score += 1;
             reasons.add(traits.energy() + " energy like you");
+        }
+        if (answers.kids() && traits.goodWithKids()) {
+            score += 1;
+            reasons.add("good with kids");
         }
         if (answers.sizeFits(traits)) {
             score += 1;

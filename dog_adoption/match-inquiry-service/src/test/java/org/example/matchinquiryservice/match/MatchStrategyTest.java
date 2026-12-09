@@ -18,6 +18,16 @@ public class MatchStrategyTest {
     }
 
     @Test
+    void apartmentFriendlyPrefersDogsGoodWithKidsWhenThereAreKids() {
+        QuizAnswers answers = new QuizAnswers("apartment", "low", true, "any", "apartment");
+        Traits goodWithKids = new Traits("a", "small", "low", true, true);
+        Traits notGoodWithKids = new Traits("b", "small", "low", false, true);
+        MatchStrategy rule = new ApartmentFriendly();
+
+        assertTrue(rule.score(goodWithKids, answers).score() > rule.score(notGoodWithKids, answers).score());
+    }
+
+    @Test
     void activeOwnerScoresHighEnergyDogsHigher() {
         QuizAnswers answers = new QuizAnswers("house", "high", false, "any", "activity");
         MatchStrategy rule = new ActiveOwner();
