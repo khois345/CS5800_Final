@@ -31,7 +31,7 @@ Out of scope: user accounts, payments, a real breeder directory, real email deli
 
 | ID | Requirement |
 | --- | --- |
-| NFR1 | Java 17 (built with JDK 20), Spring Boot 4, Maven; one Docker Compose file starts everything. |
+| NFR1 | Java 20 (Docker builds with JDK 21), Spring Boot 4, Maven; one Docker Compose file starts everything. |
 | NFR2 | Services talk only through REST (synchronous) or RabbitMQ (asynchronous); no shared database or code. |
 | NFR3 | Every requirement has a test. Unit tests fake Dog CEO and RabbitMQ; one Given/When/Then acceptance class per use case. |
 | NFR4 | If Dog CEO is down, the API returns 503 with a clear message, never a stack trace. |

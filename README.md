@@ -12,7 +12,7 @@ Two Java applications that apply the Gang of Four design patterns from CS 5800. 
 - Part 1: see [coffee_shop/README.md](coffee_shop/README.md). Open the folder in IntelliJ and run `InitCoffeeShop`.
 - Part 2: see [dog_adoption/README.md](dog_adoption/README.md). Run `docker compose up --build` in `dog_adoption`, then open http://localhost:8081.
 
-Requirements: JDK 17 or newer and IntelliJ IDEA for Part 1 and the tests; Docker Desktop for Part 2.
+Requirements: JDK 20 or newer and IntelliJ IDEA for Part 1 and the tests; Docker Desktop for Part 2.
 
 ## Docs for each part
 

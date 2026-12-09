@@ -15,7 +15,7 @@ A small distributed app that helps a future owner pick a dog breed and contact a
 - Docker Desktop, running
 - Internet access (for the Dog CEO API and the first image downloads)
 
-To run the tests: IntelliJ IDEA and JDK 17 or newer.
+To run the tests: IntelliJ IDEA and JDK 20 or newer.
 
 ## Run the app
 
