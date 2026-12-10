@@ -1,0 +1,947 @@
+1
+00:00:03,380 --> 00:00:09,680
+Hello Professor, my name is Khoi Tran and today I will present my final project
+
+2
+00:00:09,680 --> 00:00:17,700
+for CS5800. My English is not my first language, so I will try my
+
+3
+00:00:17,700 --> 00:00:23,180
+best to describe the application the best I can. Let's start with discussing
+
+4
+00:00:23,180 --> 00:00:28,300
+the final project. The final project will have two parts. The first one
+
+5
+00:00:28,300 --> 00:00:34,060
+is the monolith application, which is the coffee shop. In this application,
+
+6
+00:00:34,060 --> 00:00:40,160
+the user can order drinks with add-ons, and they can pay the order by cash
+
+7
+00:00:40,160 --> 00:00:47,260
+or card, and they can also cancel the order. And there's another case where
+
+8
+00:00:47,260 --> 00:00:52,060
+the barista is able to mark the order as ready for the user to pick up,
+
+9
+00:00:52,060 --> 00:00:58,940
+and they will be managed by the State design pattern. In this application
+
+10
+00:00:58,940 --> 00:01:02,580
+we will have eight design patterns that we learned in class.
+
+11
+00:01:03,280 --> 00:01:07,960
+And please keep in mind that I use test-driven development for both applications.
+
+12
+00:01:07,960 --> 00:01:13,800
+To make sure that everything works, I use unit tests and acceptance
+
+13
+00:01:13,800 --> 00:01:18,300
+tests, and both applications have a single file to run all the tests.
+
+14
+00:01:18,300 --> 00:01:24,940
+The test file is called CompleteTestSuite, and we just basically
+
+15
+00:01:24,940 --> 00:01:28,460
+run it all: the unit tests and the acceptance tests. If you look
+
+16
+00:01:28,460 --> 00:01:32,040
+at the result, we can see that all the tests passed, which means the
+
+17
+00:01:32,040 --> 00:01:38,900
+application is working properly. And let's run the code. We will run from
+
+18
+00:01:38,900 --> 00:01:46,440
+InitCoffeeShop, the main file. We have six options. We can view the menu by
+
+19
+00:01:46,440 --> 00:01:51,200
+choosing one. So here's the menu from the singleton. Then we can place
+
+20
+00:01:51,200 --> 00:01:56,080
+an order with the second option. Let's say the customer is Bob. We want
+
+21
+00:01:56,080 --> 00:02:02,260
+to order an espresso, and for the add-ons we order milk
+
+22
+00:02:03,360 --> 00:02:09,400
+and then syrup as well, because we can have multiple add-ons. When we're
+
+23
+00:02:09,400 --> 00:02:14,100
+done, we just leave it blank. Let's say we want to add another drink,
+
+24
+00:02:14,100 --> 00:02:22,800
+say a latte, no add-ons. No. So we have two drinks, and then the pickup time.
+
+25
+00:02:22,800 --> 00:02:32,060
+Let's say 9:15 am, and then the note: please use oat milk.
+
+26
+00:02:32,060 --> 00:02:38,880
+Then we have the option to pay by card or cash. Let's start with cash,
+
+27
+00:02:38,880 --> 00:02:46,060
+and let's say we give them 10 bucks. And we can see that the
+
+28
+00:02:46,060 --> 00:02:52,040
+status, or the state, moves from Placed to Preparing, and we get
+
+29
+00:02:52,040 --> 00:02:56,880
+the change back. It says paid with cash. To double check the order, we can
+
+30
+00:02:56,880 --> 00:03:04,020
+see it's in the Preparing state. And then let's say we want to place another
+
+31
+00:03:04,020 --> 00:03:12,660
+order with a different name, no add-on, a single drink, and card. We
+
+32
+00:03:12,660 --> 00:03:17,120
+need to enter a card number. And we can see that we're able to place it with
+
+33
+00:03:17,120 --> 00:03:22,000
+the card, and we see the state change from
+
+34
+00:03:22,000 --> 00:03:28,560
+Placed to Preparing. It's confirmed. Let's list the orders: both of
+
+35
+00:03:28,560 --> 00:03:29,620
+them are Preparing.
+
+36
+00:03:30,200 --> 00:03:36,060
+And let's say we want to mark the order as ready. We choose number
+
+37
+00:03:36,060 --> 00:03:38,980
+three, then order one.
+
+38
+00:03:39,840 --> 00:03:45,080
+And check the status: it moved from Preparing to Ready. And we
+
+39
+00:03:45,080 --> 00:03:49,580
+also want to cancel the order, which also changes the state. But since it's Ready,
+
+40
+00:03:49,580 --> 00:03:53,040
+we're not able to cancel it, so it's declined.
+
+41
+00:03:54,260 --> 00:03:59,140
+It's declined, still Ready. So let's try to cancel the second order,
+
+42
+00:03:59,840 --> 00:04:06,640
+and you can see it's cancelled, right here. Then let's move
+
+43
+00:04:06,640 --> 00:04:10,740
+the order on: the customer picks it up.
+
+44
+00:04:10,740 --> 00:04:15,800
+Choose three, choose order one, and it moves from Ready
+
+45
+00:04:15,800 --> 00:04:19,740
+to Picked up. So order one is picked up, and we won't be able to cancel the
+
+46
+00:04:19,740 --> 00:04:26,540
+order since it's already picked up. So next, the design patterns and why we chose them.
+
+47
+00:04:26,540 --> 00:04:30,820
+We first start with the singleton. We use the singleton for the menu, so the
+
+48
+00:04:30,820 --> 00:04:36,040
+whole shop will have one menu with the same prices. Next is the factory method,
+
+49
+00:04:36,040 --> 00:04:40,620
+so the console doesn't create the drink itself, and a new drink is just
+
+50
+00:04:40,620 --> 00:04:46,660
+one class. Next is the decorator, so we can stack add-ons without
+
+51
+00:04:46,660 --> 00:04:52,540
+a new class for every combination. Then we move on to the builder, and we
+
+52
+00:04:52,540 --> 00:04:57,460
+use the builder for the order class. This is because we do not know how many
+
+53
+00:04:57,460 --> 00:05:02,700
+parameters we will need when we create the order. Next is the strategy.
+
+54
+00:05:02,700 --> 00:05:07,440
+For the strategy, the user can either pick cash or card, and the checkout
+
+55
+00:05:07,440 --> 00:05:13,060
+method will stay the same. Next is the state, the core pattern of the first
+
+56
+00:05:13,060 --> 00:05:18,960
+application. Each state decides what is allowed, like a ready order
+
+57
+00:05:18,960 --> 00:05:20,680
+cannot be cancelled.
+
+58
+00:05:21,310 --> 00:05:26,460
+Next is the observer, so the barista and the customer get notified when the
+
+59
+00:05:26,460 --> 00:05:32,060
+order status changes. And lastly, the facade. The facade will do all the
+
+60
+00:05:32,060 --> 00:05:37,400
+shop work, while the console only needs to know how to print and ask the
+
+61
+00:05:37,400 --> 00:05:45,180
+user. And let's start with going through the core files. So let's go first
+
+62
+00:05:45,180 --> 00:05:51,640
+with the singleton: the singleton is the menu. Here is the singleton.
+
+63
+00:05:51,640 --> 00:05:58,380
+And then the factory method, which is the drink factory.
+
+64
+00:05:59,080 --> 00:06:04,740
+We can see here it creates the objects. And then the decorator: we
+
+65
+00:06:04,740 --> 00:06:20,060
+have the add-on, and milk extends from the add-on. Milk, extra
+
+66
+00:06:20,060 --> 00:06:25,720
+shot, which is also an add-on, and then the syrup. And then the builder,
+
+67
+00:06:25,720 --> 00:06:31,960
+which we have in the order class. The order class has the builder.
+
+68
+00:06:31,960 --> 00:06:40,400
+Here's the builder. We also have the build function at the end, right here.
+
+69
+00:06:41,850 --> 00:06:47,290
+And then the strategy: we have the payment strategy. We look at
+
+70
+00:06:47,290 --> 00:06:52,330
+the payment package. Here's the payment strategy. It's the interface, and
+
+71
+00:06:52,330 --> 00:06:58,650
+we implement the interface for the cash and
+
+72
+00:06:58,650 --> 00:07:06,190
+the card payment. And then the state, which is the core design pattern
+
+73
+00:07:06,190 --> 00:07:13,410
+of the application. The state comes from the order
+
+74
+00:07:13,410 --> 00:07:18,870
+state. We have the state interface, and we have five
+
+75
+00:07:18,870 --> 00:07:25,210
+different states: the Ready state, the Preparing state, the Placed state,
+
+76
+00:07:25,210 --> 00:07:32,030
+the Picked up state, and then the Cancelled state. And then the observer.
+
+77
+00:07:32,030 --> 00:07:39,710
+The observer is inside the order class. So the observer is here. You can see
+
+78
+00:07:39,710 --> 00:07:45,770
+that we have the PropertyChangeSupport, and then adding
+
+79
+00:07:45,770 --> 00:07:51,410
+the listener and removing the listener. If anything changes in the order,
+
+80
+00:07:51,410 --> 00:07:57,770
+the observer will send the notification to the barista and the customer.
+
+81
+00:07:57,770 --> 00:08:03,430
+And lastly, the facade, the last design pattern for the first application,
+
+82
+00:08:03,430 --> 00:08:07,680
+which is in here. This is the facade.
+
+83
+00:08:07,750 --> 00:08:11,040
+So we basically turn a complicated
+
+84
+00:08:11,040 --> 00:08:17,520
+system into a simplified version with a single entry point. Next, I would like
+
+85
+00:08:17,520 --> 00:08:23,180
+to discuss the refactoring. We would like to make the code a lot
+
+86
+00:08:23,180 --> 00:08:27,580
+easier to read without changing the functionality. So the first refactor
+
+87
+00:08:27,580 --> 00:08:30,220
+that I did is the facade.
+
+88
+00:08:30,660 --> 00:08:36,220
+Previously, InitCoffeeShop did everything. But after the refactoring,
+
+89
+00:08:36,220 --> 00:08:41,180
+the CoffeeShopFacade does the shop work, such as make drink, add add-on,
+
+90
+00:08:41,180 --> 00:08:46,360
+place order and mark next step, while the console only needs to print and ask
+
+91
+00:08:46,360 --> 00:08:51,240
+the user. The benefit of using the facade is that we follow the first
+
+92
+00:08:51,240 --> 00:08:57,000
+rule of SOLID, which is single responsibility. So the console no longer
+
+93
+00:08:57,000 --> 00:09:01,820
+knows the menu, the add-ons, listeners or order list, basically the shop work, while
+
+94
+00:09:01,820 --> 00:09:07,240
+another front end can reuse the facade. And the second refactor is
+
+95
+00:09:07,240 --> 00:09:13,460
+BaseDrink, which follows DRY, or don't repeat yourself. Previously,
+
+96
+00:09:13,460 --> 00:09:19,000
+espresso, Americano, latte and cappuccino were four copy-paste
+
+97
+00:09:19,000 --> 00:09:24,180
+classes, each repeating the description and the menu price lookup. But
+
+98
+00:09:24,180 --> 00:09:29,280
+after the refactor, we only need the single abstract class BaseDrink
+
+99
+00:09:29,280 --> 00:09:35,820
+to hold the name, the description and the price rule only once. So
+
+100
+00:09:35,820 --> 00:09:41,240
+each drink calls the superclass, such as super in the Latte class, once. And
+
+101
+00:09:41,240 --> 00:09:46,280
+the benefit is that we were able to cut down the amount of code, with only one place
+
+102
+00:09:46,280 --> 00:09:48,920
+to change the pricing.
+
+103
+00:09:51,560 --> 00:09:59,060
+And for the second part, we will implement the distributed application where
+
+104
+00:09:59,060 --> 00:10:02,600
+the user can go online, but in this case,
+
+105
+00:10:02,600 --> 00:10:08,580
+we run local. So they can browse the dog breed on the website,
+
+106
+00:10:08,580 --> 00:10:15,240
+with photos from the Dog CEO API. And they can also take a quiz to find
+
+107
+00:10:15,240 --> 00:10:19,700
+the best three breeds. and then if they have any questions,
+
+108
+00:10:19,700 --> 00:10:24,140
+they will have the ability to send the inquiry that is confirmed by email.
+
+109
+00:10:24,140 --> 00:10:28,280
+And in this application, we will have three Spring Boot services.
+
+110
+00:10:28,580 --> 00:10:33,800
+Communicate through the REST and RabbitMQ or basically they are microservices
+
+111
+00:10:33,800 --> 00:10:39,220
+and in this application we use nine design patterns that we learned in class
+
+112
+00:10:39,220 --> 00:10:41,400
+and I will discuss later as well
+
+113
+00:10:41,880 --> 00:10:46,860
+next let's discuss about the design for the second application which is
+
+114
+00:10:46,860 --> 00:10:51,600
+the dog adoption helper and here's all the use cases we'll have five use
+
+115
+00:10:51,600 --> 00:10:57,960
+cases first is to browse the breed next is to view the breed details and
+
+116
+00:10:57,960 --> 00:11:03,740
+then next is the send an inquiry take the quiz and then get notified and
+
+117
+00:11:03,740 --> 00:11:07,580
+here's the architecture that we will use for the second application if we
+
+118
+00:11:07,580 --> 00:11:12,210
+look at the UML we can see that we have three services Such as the breed
+
+119
+00:11:12,210 --> 00:11:15,950
+service, match inquiry service, and notification worker.
+
+120
+00:11:15,950 --> 00:11:19,270
+And for the message broker, that we will use the
+
+121
+00:11:19,850 --> 00:11:22,370
+RabbitMQ. And for the test mail server,
+
+122
+00:11:22,370 --> 00:11:25,910
+we'll use the Mailpit. And one external API,
+
+123
+00:11:25,910 --> 00:11:32,030
+that is the Dog CEO API. And each run in its own container.
+
+124
+00:11:32,070 --> 00:11:36,090
+Here's all the connections and how they talk to each
+
+125
+00:11:36,090 --> 00:11:39,810
+other. The first connection is from the browser to the breed service.
+
+126
+00:11:39,810 --> 00:11:45,170
+And they use GET method to get the breed and the breed name the next connection
+
+127
+00:11:45,170 --> 00:11:50,600
+is from the browser to the match inquiry service And they use two POST method
+
+128
+00:11:50,600 --> 00:11:52,900
+and one GET method, the POST method,
+
+129
+00:11:52,900 --> 00:11:55,780
+to post the matches and the inquiry,
+
+130
+00:11:55,780 --> 00:11:58,740
+while the GET method just get the inquiry ID.
+
+131
+00:11:59,420 --> 00:12:03,280
+The next connection is from the match inquiry service to the breed service,
+
+132
+00:12:03,300 --> 00:12:08,560
+and they use two GET method to get the traits and the breed.
+
+133
+00:12:09,380 --> 00:12:15,420
+The next connection is the match inquiry service to the RabbitMQ using the
+
+134
+00:12:15,420 --> 00:12:20,180
+asynchronous connection. This is to publish the inquiry exchange and return
+
+135
+00:12:20,180 --> 00:12:25,560
+201 at once. Next is the RabbitMQ to the notification worker.
+
+136
+00:12:25,560 --> 00:12:27,760
+It's also an asynchronous connection.
+
+137
+00:12:28,080 --> 00:12:32,160
+From the publisher to a subscriber, this is to queue the inquiry notify
+
+138
+00:12:32,160 --> 00:12:36,360
+and inquiry audit, and so each will get a copy.
+
+139
+00:12:36,360 --> 00:12:40,880
+Last is the connection between the notification worker and Mailpit,
+
+140
+00:12:40,880 --> 00:12:45,580
+and they use SMTP to send a notification email.
+
+141
+00:12:45,580 --> 00:12:48,360
+And here's the REST API that we use.
+
+142
+00:12:48,360 --> 00:12:52,840
+We have four GET methods, three for the breed service,
+
+143
+00:12:52,880 --> 00:12:57,520
+one for the match inquiry service, and two POST APIs for the match inquiry
+
+144
+00:12:57,520 --> 00:13:01,800
+service. and each of them will have their own separate test suite so let's
+
+145
+00:13:01,800 --> 00:13:03,640
+start with the breed service
+
+146
+00:13:04,380 --> 00:13:10,340
+so here's the test suite We'll need to run the test and we can see that
+
+147
+00:13:10,340 --> 00:13:12,780
+all the tests passed the first service.
+
+148
+00:13:12,780 --> 00:13:18,420
+Let's move on to the second one which is the match inquiry service and we
+
+149
+00:13:18,420 --> 00:13:21,720
+will do the same thing. All tests passed.
+
+150
+00:13:22,160 --> 00:13:24,700
+Let's move on to the last one.
+
+151
+00:13:26,640 --> 00:13:31,620
+That is the notification worker and we can see that all the tests passed.
+
+152
+00:13:31,620 --> 00:13:36,820
+And let's run the demo in order to run the demo we need to run the docker
+
+153
+00:13:36,820 --> 00:13:43,880
+container using this and we can run the command and here's when it's ready
+
+154
+00:13:44,060 --> 00:13:46,600
+You can see that it's opened up all the commands.
+
+155
+00:13:46,600 --> 00:13:49,680
+We just need to use the appropriate URL.
+
+156
+00:13:51,040 --> 00:13:54,420
+Open the web page. Here's the application.
+
+157
+00:13:54,700 --> 00:13:58,720
+You can see that we can search all the breeds from this list.
+
+158
+00:13:58,840 --> 00:14:03,620
+And let's say we want to pick one. It's gonna show the image of the breed
+
+159
+00:14:03,620 --> 00:14:07,980
+and also the traits of the dog. You can also access and it's gonna navigate
+
+160
+00:14:07,980 --> 00:14:10,900
+it down here to send an inquiry.
+
+161
+00:14:11,300 --> 00:14:17,140
+And we can also look for other breed as well and the user can also take
+
+162
+00:14:17,140 --> 00:14:22,420
+a quiz to determine their future dog so we have five kind of question so
+
+163
+00:14:22,420 --> 00:14:27,280
+do they live in the apartment or house or maybe there's a kid
+
+164
+00:14:27,280 --> 00:14:28,440
+at home you say no
+
+165
+00:14:28,930 --> 00:14:30,850
+And how active you want the dog to be.
+
+166
+00:14:30,850 --> 00:14:33,770
+Say low, because you want it to be lazy.
+
+167
+00:14:33,770 --> 00:14:36,510
+And size of dog, say small because it's an apartment.
+
+168
+00:14:37,110 --> 00:14:39,250
+And what matters most to you? For me,
+
+169
+00:14:39,250 --> 00:14:40,530
+I say the right size.
+
+170
+00:14:40,950 --> 00:14:45,010
+You can find all the matches. And you can see that there's all the recommended
+
+171
+00:14:45,010 --> 00:14:49,170
+dog breeds. You can see, you can click on view to see the images.
+
+172
+00:14:49,270 --> 00:14:52,830
+Like a French Bulldog, a Pug, or a Chihuahua.
+
+173
+00:14:52,830 --> 00:14:59,990
+And you can also ask say like my name, my email address from school
+
+174
+00:14:59,990 --> 00:15:06,190
+and you can also click email or just log because we're using a fake email
+
+175
+00:15:06,190 --> 00:15:07,590
+server right now
+
+176
+00:15:08,210 --> 00:15:14,650
+to keep everything contained with a distributed application so it's just
+
+177
+00:15:14,650 --> 00:15:19,450
+like email and then there's two options so and send an inquiry and the
+
+178
+00:15:19,450 --> 00:15:22,110
+inquiry will be sent to the this address
+
+179
+00:15:22,530 --> 00:15:29,150
+which is this one this is the address so we can see that our inquiry
+
+180
+00:15:29,150 --> 00:15:34,090
+just got recorded from the fake email server we can see that it asks for
+
+181
+00:15:34,090 --> 00:15:40,390
+the Chihuahua and so the breeder can try to contact you soon it's
+
+182
+00:15:40,390 --> 00:15:47,090
+basically like a UI for the breeder and here's the RabbitMQ it is our message
+
+183
+00:15:47,090 --> 00:15:47,610
+broker
+
+184
+00:15:48,320 --> 00:15:52,020
+And we can see that we can have the queue message on the top,
+
+185
+00:15:52,020 --> 00:15:57,420
+message rate, we can also see the connection between the services,
+
+186
+00:15:57,420 --> 00:16:01,960
+we can also see our computer, which are listed as nodes,
+
+187
+00:16:01,960 --> 00:16:04,800
+so my single computer is listed as Rabbit,
+
+188
+00:16:04,800 --> 00:16:09,780
+at the ID, we can see right here, it's a single computer,
+
+189
+00:16:09,780 --> 00:16:15,580
+but in reality, it will be a distributed application we can run on multiple
+
+190
+00:16:15,580 --> 00:16:16,300
+machines.
+
+191
+00:16:16,760 --> 00:16:18,940
+Now, let's go through the core files,
+
+192
+00:16:18,940 --> 00:16:22,440
+service by service. And let's start with the first service,
+
+193
+00:16:22,440 --> 00:16:26,700
+that is the breed service. So the breed service will have three design patterns.
+
+194
+00:16:26,970 --> 00:16:30,830
+The first is the adapter from the DogCeoAdapter.
+
+195
+00:16:30,870 --> 00:16:34,790
+And as the name stated, we're trying to adapt the Dog CEO API.
+
+196
+00:16:35,030 --> 00:16:38,310
+And this API wasn't meant for our application.
+
+197
+00:16:38,310 --> 00:16:41,490
+We'll have to adapt it in order to use this data.
+
+198
+00:16:41,490 --> 00:16:45,590
+Next is the proxy. And we use the proxy for caching.
+
+199
+00:16:45,650 --> 00:16:49,390
+So thanks to the proxy, we're able to cache the data.
+
+200
+00:16:49,390 --> 00:16:54,170
+So the second or the third or maybe a lot later calls,
+
+201
+00:16:54,170 --> 00:16:59,590
+we don't have to call the network to get the data from the Dog CEO API which
+
+202
+00:16:59,590 --> 00:17:05,920
+helps speed up the page loading. And last pattern for this service is the
+
+203
+00:17:05,920 --> 00:17:12,380
+facade from the breed catalog facade and for the facade which only get the
+
+204
+00:17:12,380 --> 00:17:17,380
+breed, the photos, and the traits. So each endpoint in the controller is
+
+205
+00:17:17,380 --> 00:17:21,140
+only one line. Next is the match inquiry service.
+
+206
+00:17:21,160 --> 00:17:24,620
+So the match inquiry service will have the strategy design pattern from
+
+207
+00:17:24,620 --> 00:17:25,600
+the match strategy.
+
+208
+00:17:26,060 --> 00:17:28,940
+And this implementation is using the Matcher.
+
+209
+00:17:28,940 --> 00:17:33,220
+See right here. And it's basically trying to get the traits from the breed
+
+210
+00:17:33,220 --> 00:17:35,220
+service which is a synchronous call.
+
+211
+00:17:35,220 --> 00:17:39,730
+Next is the chain of responsibility. And the chain of responsibility is from
+
+212
+00:17:39,730 --> 00:17:42,650
+the inquiry check file. We can see it's right here.
+
+213
+00:17:42,650 --> 00:17:46,010
+Use the next, pass it to the next chain of responsibility.
+
+214
+00:17:46,010 --> 00:17:49,830
+And then we're going to chain it like this.
+
+215
+00:17:49,830 --> 00:17:54,370
+Next is the builder. So the builder should be in the Inquiry file.
+
+216
+00:17:54,410 --> 00:17:59,790
+You can see that we have the constructor here and then the builder,
+
+217
+00:18:00,890 --> 00:18:04,470
+builder constructor. And you can see that these are the functions that we
+
+218
+00:18:04,470 --> 00:18:10,210
+pass to before we call the final build function method right here.
+
+219
+00:18:10,270 --> 00:18:15,590
+Next is the mediator. So the mediator is from the
+
+220
+00:18:16,770 --> 00:18:23,590
+InquiryPublisher file. And here we try to call the RabbitMQ to try to send
+
+221
+00:18:23,590 --> 00:18:27,110
+the inquiry to a broker and return a 201 message.
+
+222
+00:18:28,010 --> 00:18:31,090
+Next, we move on to the notification worker.
+
+223
+00:18:31,090 --> 00:18:37,130
+So the notification worker will have the factory design pattern from the
+
+224
+00:18:37,130 --> 00:18:41,590
+NotifierFactory. And we can see that it's trying to create new objects here
+
+225
+00:18:41,590 --> 00:18:47,070
+just by calling a single factory. And next is the observer.
+
+226
+00:18:47,070 --> 00:18:51,090
+So the observer is going to be the RabbitConfig file.
+
+227
+00:18:51,090 --> 00:18:55,210
+So the RabbitConfig file will use the RabbitMQ function.
+
+228
+00:18:56,260 --> 00:19:02,120
+So it's gonna be a lot different from the Java default observer but they
+
+229
+00:19:02,120 --> 00:19:08,560
+do have the queue here so to add the listener then we have the notify binding
+
+230
+00:19:08,560 --> 00:19:11,620
+to notify the listener and also audit binding.
+
+231
+00:19:11,680 --> 00:19:16,500
+For refactoring we did two changes first is the facade and before the
+
+232
+00:19:16,500 --> 00:19:20,320
+controller did all the breed work but with the facade the facade
+
+233
+00:19:20,320 --> 00:19:23,340
+does it so the controller only handle HTTP request.
+
+234
+00:19:23,540 --> 00:19:25,620
+Next is the chain of responsibility.
+
+235
+00:19:25,680 --> 00:19:28,840
+So before the checks were one big if else,
+
+236
+00:19:28,840 --> 00:19:30,880
+but now with the chain of responsibility,
+
+237
+00:19:31,140 --> 00:19:35,240
+each check is its own class. So a new rule is just one class.
